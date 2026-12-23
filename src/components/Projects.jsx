@@ -30,13 +30,13 @@ const SKILL_CATEGORIES = [
     label: 'Languages',
     icon: <FaCode />,
     color: '#E67E22',
-    skills: ['Python', 'Java', 'C', 'C++', 'JavaScript', 'SQL'],
+    skills: ['Python', 'Kotlin', 'Java', 'C', 'C++', 'JavaScript', 'Go', 'SQL'],
   },
   {
     label: 'Frontend & Full-Stack',
     icon: <FaServer />,
     color: '#61DBFB',
-    skills: ['React', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Node.js', 'PWA'],
+    skills: ['React', 'Jetpack Compose', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Node.js', 'PWA'],
   },
   {
     label: 'AI & Data Science',
@@ -59,7 +59,7 @@ const SKILL_CATEGORIES = [
 ];
 
 /* ─── Flagship IDs (Tier 1 Production Showcases) ─── */
-const FLAGSHIP_IDS = ['campusiq', 'svcare', 'studenthub'];
+const FLAGSHIP_IDS = ['auramusic', 'campusiq', 'svcare', 'studenthub'];
 
 /* ─── Flagship Showcase Stage (Tier 1) ─── */
 function FlagshipStage({ project, onOpenGallery }) {
@@ -224,8 +224,92 @@ function FlagshipStage({ project, onOpenGallery }) {
             </div>
           </div>
 
-          {/* ── Right Column: Browser Window Mockup (6 cols) ── */}
+          {/* ── Right Column: Mobile Phone Fan Showcase or Browser Mockup (6 cols) ── */}
           <div className="lg:col-span-6">
+            {project.isMobileApp && project.screenshots?.length >= 3 ? (
+              <div className="relative py-4 sm:py-6 flex items-center justify-center">
+                {/* Ambient glow behind phones */}
+                <div
+                  className="pointer-events-none absolute inset-6 rounded-full blur-3xl opacity-30"
+                  style={{ background: project.colorTheme.accent || 'var(--accent)' }}
+                />
+
+                {/* 3-Phone Overlapping Showcase */}
+                <div className="relative flex items-center justify-center w-full max-w-[460px] h-[360px] sm:h-[430px]">
+                  {/* Left Phone: Home Weather Hero (index 0) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      onOpenGallery(project, 0);
+                    }}
+                    className="group absolute left-0 sm:left-2 top-8 sm:top-10 w-[140px] sm:w-[175px] aspect-[9/19.5] rounded-[24px] sm:rounded-[28px] border-[3px] border-zinc-800/90 bg-zinc-950 shadow-[0_20px_50px_rgba(0,0,0,0.65)] overflow-hidden -rotate-6 hover:-rotate-2 hover:scale-105 hover:z-30 transition-all duration-300 cursor-pointer"
+                    title={project.screenshots[0].title}
+                  >
+                    <img
+                      src={project.screenshots[0].src}
+                      alt={project.screenshots[0].title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+
+                  {/* Right Phone: Synced Bilingual Lyrics (index 2) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      onOpenGallery(project, 2);
+                    }}
+                    className="group absolute right-0 sm:right-2 top-8 sm:top-10 w-[140px] sm:w-[175px] aspect-[9/19.5] rounded-[24px] sm:rounded-[28px] border-[3px] border-zinc-800/90 bg-zinc-950 shadow-[0_20px_50px_rgba(0,0,0,0.65)] overflow-hidden rotate-6 hover:rotate-2 hover:scale-105 hover:z-30 transition-all duration-300 cursor-pointer"
+                    title={project.screenshots[2].title}
+                  >
+                    <img
+                      src={project.screenshots[2].src}
+                      alt={project.screenshots[2].title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+
+                  {/* Center Hero Phone: Now Playing (index 1) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.click();
+                      onOpenGallery(project, 1);
+                    }}
+                    className="group relative z-20 w-[168px] sm:w-[205px] aspect-[9/19.5] rounded-[28px] sm:rounded-[34px] border-[4px] border-zinc-700/90 bg-zinc-950 shadow-[0_28px_80px_rgba(0,0,0,0.8)] overflow-hidden hover:scale-[1.04] hover:border-[var(--accent)]/60 transition-all duration-300 cursor-pointer"
+                    title={project.screenshots[1].title}
+                  >
+                    <img
+                      src={project.screenshots[1].src}
+                      alt={project.screenshots[1].title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
+                      <span className="px-2.5 py-1 rounded-full bg-white/90 text-zinc-900 text-[10px] font-black shadow-md">
+                        View All {project.screenshots.length} Screens
+                      </span>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Click hint pill below phones */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.click();
+                    onOpenGallery(project, 0);
+                  }}
+                  className="absolute bottom-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/90 border border-white/10 text-zinc-300 hover:text-white hover:border-[var(--accent)]/50 text-[10px] font-bold transition-all cursor-pointer"
+                >
+                  <FaImages size={10} className="text-[var(--accent)]" />
+                  <span>Tap any phone to explore all {project.screenshots.length} app screens</span>
+                </button>
+              </div>
+            ) : (
             <div
               onClick={() => {
                 sound.click();
@@ -271,6 +355,7 @@ function FlagshipStage({ project, onOpenGallery }) {
                 </div>
               </div>
             </div>
+            )}
           </div>
         </div>
       </GlintCard>
