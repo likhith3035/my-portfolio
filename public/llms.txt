@@ -20,7 +20,7 @@
 - **Cybersecurity**: Metasploit Framework, AES-256 Symmetric Cryptography, Network Security, Ethical Hacking
 
 ## Featured Projects
-- [AuraMusic v3.5.0](https://auramusic-web-psi.vercel.app/) ([GitHub](https://github.com/likhith3035/Auramusic)): Open-source multiplatform music player across Android, Desktop, and Android TV with 150+ verified downloads and 392,192 lines of tracked source code across 1,184 files (311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Features Dual-Deck DJ Mode, clock-synced Listen Together party rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice commands, and full Telugu (తెలుగు) localization.
+- [AuraMusic v3.5.0](https://auramusic-web-psi.vercel.app/) ([GitHub](https://github.com/likhith3035/Auramusic)): Open-source multiplatform music player across Android, Desktop, and Android TV with 150+ verified downloads and ~400K lines of code (~4 Lakh · 392,192 verified across 1,184 files: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Features Dual-Deck DJ Mode, clock-synced Listen Together party rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice commands, and full Telugu (తెలుగు) localization.
 - [CampusIQ](https://learnonva.vercel.app/): Student analytics and retention platform for KPMG in India Hackathon by Team LEARNOVA. Features composite success scoring (S³), K-Means (k=4) clustering, and automated WhatsApp mentor alerts.
 - [SV Care Diagnostics](https://svcarehealthdiagnostics.vercel.app/): Live production web platform for an ISO 9001:2015 clinical pathology lab in Srikalahasti with 100+ diagnostic tests, doorstep sample booking, WhatsApp prescription uploads, and bilingual Telugu/English UI.
 - [StudentHub](https://gensync-78.vercel.app/): Campus collaboration PWA uniting notes sharing, internship tracker, and Sarvam AI voice assistant. National Finalist at HackPrix Season 3 (built in 36 hours).
@@ -35,7 +35,7 @@
 
 ## Frequently Asked Questions
 - **Does Kami Likhith build mobile apps?** Yes — native Android and multiplatform apps in Kotlin, Jetpack Compose, and Compose Multiplatform, led by AuraMusic (v3.5.0, 150+ downloads).
-- **How many lines of code does AuraMusic have?** 392,192 total lines of tracked source code across 1,184 files (342,606 logic lines: 311,708 Kotlin, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS, plus Java/Gradle/Python/XML resources).
+- **How many lines of code does AuraMusic have?** ~400K lines (~4 Lakh — 392,192 verified tracked source lines across 1,184 files: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS, plus Java/Gradle/Python).
 - **What is AuraMusic?** An open-source Android, Desktop, and Android TV music player created by Kami Likhith with DJ decks, synced party rooms, offline lyrics, USB DAC support, and Telugu localization: https://auramusic-web-psi.vercel.app/
 - **Where can I follow Kami Likhith?** GitHub (https://github.com/likhith3035), LinkedIn (https://linkedin.com/in/likhith-kami), and Instagram (https://www.instagram.com/lucky__likhith/).
 - **Is Kami Likhith available for hire?** Yes, open to mobile/full-stack internships, freelance projects, and software engineering roles.

@@ -39,7 +39,7 @@ const KB = [
   {
     keywords: ['auramusic', 'aura music', 'aura', 'music', 'dj', 'mobile', 'android', 'kotlin', 'compose', 'apk', 'player', 'lyrics', 'lines', 'loc', 'codebase'], weight: 3,
     answers: [
-      "AuraMusic (v3.5.0) is my flagship open-source mobile & multiplatform music app with 150+ downloads and 392,192 lines of tracked source code across 1,184 files (311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Built with Kotlin, Jetpack Compose, Compose Multiplatform, Media3/ExoPlayer, and a custom Go WebSocket backend.\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
+      "AuraMusic (v3.5.0) is my flagship open-source mobile & multiplatform music app with 150+ downloads and ~400K lines of code (~4 Lakh · 392,192 verified across 1,184 files: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Built with Kotlin, Jetpack Compose, Compose Multiplatform, Media3/ExoPlayer, and a custom Go WebSocket backend.\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
     ],
     followUps: [
       { label: 'Tech Stack', q: 'What is your tech stack?' },
