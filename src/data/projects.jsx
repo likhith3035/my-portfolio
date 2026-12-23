@@ -33,12 +33,12 @@ export const PROJECTS = [
       { label: 'Audio DSP', val: 'DJ + USB DAC' },
     ],
     features: [
-      'Dynamic celestial weather hero, obsidian Liquid Glass UI, full-bleed Now Playing, and user-arranged Control-Center Quick Tiles.',
-      'Pro Dual-Deck DJ Console with 3-Band Isolator EQ, XY FX pad, 6 Hot Cues per deck, Beat Loops, AutoMix, and YouTube link deck loading.',
-      'Clock-synced Listen Together party rooms powered by a custom Go WebSocket backend with Voice Notes, Party Chat, Soundbites, and QR invites.',
-      '2-tier 0ms RAM + GZIP disk lyrics cache with live Bilingual & instant translation modes, plus drag-to-reorder AutoPlay queue.',
-      'Hands-free voice control & sleep timers, Spotify-style 2×2 mosaic playlist share cards, Music DNA Passport, and Android App Links portal.',
-      'Batch multi-select playlist management with duplicate protection, Bit-Perfect USB DAC routing, and native Telugu (తెలుగు) localization.',
+      'Cross-platform architecture: shared Kotlin Multiplatform core drives Android, Desktop, and Android TV UIs without duplicating playback, link parsing, or telemetry logic.',
+      'Realtime room sync: built a custom Go WebSocket backend on Render with NTP-style clock offsets, queue voting, Voice Notes, and Soundbites for low-drift Listen Together sessions.',
+      '0ms offline lyrics: implemented a 2-tier RAM + GZIP disk cache with live Bilingual original/translated rendering to cut flash storage overhead and eliminate network wait.',
+      'On-device DSP & DJ decks: dual-deck playback with 3-Band Isolator EQ, XY FX filter, 6 Hot Cues, AutoMix, Bit-Perfect USB DAC routing, and YouTube link resolution.',
+      'Distribution & upgrades: signed v1+v2+v3 Android APKs with SHA-256 verification for in-app updates, paired with a Vercel portal serving verified Android App Links.',
+      'Workflow polish: batch multi-select playlist editing with duplicate protection, hands-free voice commands, and full Telugu (తెలుగు) runtime localization.',
     ],
     architecture: {
       type: 'Kotlin Multiplatform, Go Realtime Backend & App Links Portal',
