@@ -33,7 +33,7 @@ export const PROJECTS = [
       { label: 'Platforms', val: 'Android · PC · TV' },
     ],
     features: [
-      'Cross-platform scale: 400K+ (4L+) total tracked lines (402,475 lines across 1,263 files, including 392,192 source lines — 311K+ Kotlin, 45K+ XML, 14.9K C/C++ DSP, 6.1K Go, 6.6K JS/MJS) powering Android, Desktop, and Android TV from a shared KMP core.',
+      'Cross-platform scale: 400K+ (4L+) tracked lines (402,475 total across 1,263 files; 392,192 source lines across Kotlin, XML, C/C++ DSP, Go, and JS/MJS) extended with custom DJ, party, voice, Telugu, and App Links features.',
       'Realtime room sync: built a custom Go WebSocket backend on Render with NTP-style clock offsets, queue voting, Voice Notes, and Soundbites for low-drift Listen Together sessions.',
       '0ms offline lyrics: implemented a 2-tier RAM + GZIP disk cache with live Bilingual original/translated rendering to cut flash storage overhead and eliminate network wait.',
       'On-device DSP & DJ decks: dual-deck playback with 3-Band Isolator EQ, XY FX filter, 6 Hot Cues, AutoMix, Bit-Perfect USB DAC routing, and YouTube link resolution.',

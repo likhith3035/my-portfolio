@@ -9,9 +9,7 @@ import { sound } from '../utils/sound';
 const ROLES = [
   { text: 'Mobile App Developer', color: '#38BDF8' },
   { text: 'AI Developer', color: '#A855F7' },
-  { text: 'Full Stack Developer', color: 'var(--accent)' },
-  { text: 'Cybersecurity Enthusiast', color: '#14B8A6' },
-  { text: 'Software Engineer', color: 'var(--accent-secondary)' },
+  { text: 'Full-Stack Developer', color: 'var(--accent)' },
 ];
 
 function useTypewriter(items) {
