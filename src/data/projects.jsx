@@ -26,14 +26,14 @@ export const PROJECTS = [
       accent: '#38bdf8',
       glow: 'rgba(56, 189, 248, 0.30)',
     },
-    shortDesc: 'Cross-platform music app engineered across Android, Desktop, and Android TV with 150+ verified downloads. Combines real-time dual-deck DJ mixing, clock-synced Listen Together party rooms with voice notes, 0ms GZIP-cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and 15+ languages including Telugu (తెలుగు).',
+    shortDesc: 'Cross-platform music app engineered across Android, Desktop, and Android TV with 150+ verified downloads and 392K+ lines of code (1,184 source files). Combines real-time dual-deck DJ mixing, clock-synced Listen Together party rooms with voice notes, 0ms GZIP-cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and 15+ languages including Telugu (తెలుగు).',
     impactMetrics: [
       { label: 'Downloads', val: '150+ Installs' },
+      { label: 'Codebase', val: '392K+ LOC' },
       { label: 'Platforms', val: 'Android · PC · TV' },
-      { label: 'Audio DSP', val: 'DJ + USB DAC' },
     ],
     features: [
-      'Cross-platform architecture: shared Kotlin Multiplatform core drives Android, Desktop, and Android TV UIs without duplicating playback, link parsing, or telemetry logic.',
+      'Cross-platform scale: 392,192 lines of tracked source code across 1,184 files (311K+ Kotlin, 45K+ XML, 14.9K C/C++ DSP, 6.1K Go, 6.6K JS/MJS) powering Android, Desktop, and Android TV from a shared KMP core.',
       'Realtime room sync: built a custom Go WebSocket backend on Render with NTP-style clock offsets, queue voting, Voice Notes, and Soundbites for low-drift Listen Together sessions.',
       '0ms offline lyrics: implemented a 2-tier RAM + GZIP disk cache with live Bilingual original/translated rendering to cut flash storage overhead and eliminate network wait.',
       'On-device DSP & DJ decks: dual-deck playback with 3-Band Isolator EQ, XY FX filter, 6 Hot Cues, AutoMix, Bit-Perfect USB DAC routing, and YouTube link resolution.',
