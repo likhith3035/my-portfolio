@@ -118,7 +118,7 @@ export default function About() {
           <h2 className="section-heading">About Me</h2>
           <div className="w-12 h-1 bg-[var(--accent)] rounded-full mx-auto mt-3" />
           <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium max-w-xl mx-auto pt-1">
-            Software engineer and AI undergraduate at NBKRIST. I build practical web apps, experiment with local AI models, and practice ethical cybersecurity.
+            Mobile app & full-stack software engineer at NBKRIST. I build Android & multiplatform apps like AuraMusic, production web platforms, applied AI tools, and security software.
           </p>
         </motion.div>
 
@@ -133,7 +133,7 @@ export default function About() {
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                  AI & Full-Stack Developer
+                  Mobile & Full-Stack Developer
                 </span>
                 <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500">
                   Based in India
@@ -141,7 +141,7 @@ export default function About() {
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight leading-snug">
-                Focused on building fast web apps, clean APIs, and thoughtful interfaces.
+                Focused on shipping real Android apps, fast web platforms, and clean APIs.
               </h3>
 
               <div className="space-y-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-300 font-medium leading-relaxed">
@@ -150,7 +150,7 @@ export default function About() {
                   <span className="text-[var(--accent)] font-bold">Artificial Intelligence & Data Science</span> at NBKRIST.
                 </p>
                 <p>
-                  I focus on practical engineering: building responsive web applications with React and Next.js, building document-grounded AI tools with Python and LangChain, and exploring network security fundamentals.
+                  Beyond web development with React and Next.js, I engineer native Android and multiplatform software—including <strong className="text-zinc-900 dark:text-white">AuraMusic (v3.5.0, 150+ downloads)</strong> with Kotlin, Jetpack Compose, real-time Go WebSockets, and audio DSP—alongside applied AI tools and cybersecurity projects.
                 </p>
               </div>
             </div>

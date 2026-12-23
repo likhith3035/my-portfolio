@@ -1,35 +1,40 @@
-# Kami Likhith — Developer Portfolio & AI Index
+# Kami Likhith — Mobile App & Full-Stack Developer Portfolio
 
-> Full Stack Developer, Cybersecurity Enthusiast, and AI & Data Science Specialist based in Srikalahasti, Andhra Pradesh, India.
+> Mobile App Developer (Android, Kotlin, Jetpack Compose), Full-Stack Web Developer, Cybersecurity Enthusiast, and AI & Data Science student based in Srikalahasti, Andhra Pradesh, India.
 
 ## About
 - **Full Name**: Kami Likhith (also known as K. Likhith)
-- **Role**: Full Stack Developer · AI Researcher · Vibe Coder
+- **Role**: Mobile App & Full-Stack Software Engineer · Creator of AuraMusic
 - **Education**: B.Tech in Artificial Intelligence & Data Science at NBKR Institute of Science and Technology (NBKRIST), 2023–2027
 - **Primary Website**: https://devlikhith.vercel.app/
 - **Email**: kamilikhith@gmail.com
 - **GitHub**: https://github.com/likhith3035
 - **LinkedIn**: https://linkedin.com/in/likhith-kami
+- **Instagram**: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)
 
 ## Core Technical Stack
-- **Frontend**: React 19, Vite, Tailwind CSS, Framer Motion, HTML5, CSS3, JavaScript (ESNext)
-- **Backend & Cloud**: Firebase (Firestore & Auth), Supabase (PostgreSQL & Realtime DB), Node.js
-- **AI & ML**: Sarvam AI API, LangChain, RAG Pipelines, Local LLMs (Ollama, Llama), Vector Databases
-- **Cybersecurity**: Metasploit Framework, AES-256 Symmetric Cryptography, Network Hardening, Ethical Hacking
-- **Tools & Environments**: Antigravity IDE, Cursor, Git, Vercel, Netlify
+- **Mobile & Multiplatform**: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer, Android App Links, Audio DSP / EQ
+- **Frontend & Web**: React, Next.js, Vite, Tailwind CSS, Framer Motion, PWA
+- **Backend & Realtime**: Go, WebSockets, Firebase (Firestore & Auth), Supabase (PostgreSQL & Realtime DB), Node.js
+- **AI & ML**: Sarvam AI API, LangChain, RAG Pipelines, scikit-learn, Local LLMs (Ollama, Llama)
+- **Cybersecurity**: Metasploit Framework, AES-256 Symmetric Cryptography, Network Security, Ethical Hacking
 
 ## Featured Projects
-- [CampusIQ](https://learnonva.vercel.app/): Student analytics and success platform for KPMG in India Hackathon by Team LEARNOVA. Features multi-factor risk scoring, K-Means (k=4) clustering, and automated WhatsApp counselor alerts.
-- [StudentHub](https://gensync-78.vercel.app/): Campus collaboration PWA uniting notes sharing, internship pipelines, and Sarvam AI voice assistant. Finalist at HackPrix Season 3 (built in 36 hours).
+- [AuraMusic v3.5.0](https://auramusic-web-psi.vercel.app/) ([GitHub](https://github.com/likhith3035/Auramusic)): Open-source multiplatform music player across Android, Desktop, and Android TV with 150+ verified downloads. Features Dual-Deck DJ Mode, clock-synced Listen Together party rooms with a custom Go WebSocket backend & Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice commands, and full Telugu (తెలుగు) localization.
+- [CampusIQ](https://learnonva.vercel.app/): Student analytics and retention platform for KPMG in India Hackathon by Team LEARNOVA. Features composite success scoring (S³), K-Means (k=4) clustering, and automated WhatsApp mentor alerts.
+- [SV Care Diagnostics](https://svcarehealthdiagnostics.vercel.app/): Live production web platform for an ISO 9001:2015 clinical pathology lab in Srikalahasti with 100+ diagnostic tests, doorstep sample booking, WhatsApp prescription uploads, and bilingual Telugu/English UI.
+- [StudentHub](https://gensync-78.vercel.app/): Campus collaboration PWA uniting notes sharing, internship tracker, and Sarvam AI voice assistant. National Finalist at HackPrix Season 3 (built in 36 hours).
 - [Secure Vault](https://github.com/likhith3035/secure-vault-folder-encryption): Desktop folder security suite featuring AES-256-CBC encryption, filename obfuscation, and automated Gmail API OTP verification.
 - [Incog Talkk](https://incogtalkk.netlify.app/): Anonymous real-time WebRTC P2P chat platform with a lightweight mobile-first UI.
 - [Hostel Portal](https://nbkristhostelportal.netlify.app/): Institutional room allocation and maintenance platform with real-time Firestore synchronization.
 
 ## Accolades & Hackathons
-- **2nd Prize Winner**: IEEE-CIS Chatbot Buildathon · TECHTATVA 2K25 (NBKRIST). Built a functional AI chatbot under competitive timed conditions.
-- **Finalist**: HackPrix Season 3 · Lords Institute of Engineering & Technology (36-hour national sprint).
-- **1st Place / Participant**: National Hackathon · Mission Schrödinger's Cat · SRM AP University (1200+ participants). Built Kiosk Vision.
+- **2nd Prize Winner**: IEEE-CIS Chatbot Buildathon · TECHTATVA 2K25 (NBKRIST).
+- **National Finalist**: HackPrix Season 3 · Lords Institute of Engineering & Technology (36-hour sprint).
+- **Hackathon Recognition**: Mission Schrödinger's Cat · SRM AP University (1200+ participants).
 
 ## Frequently Asked Questions
-- **Who is Kami Likhith?** Kami Likhith is an AI & Data Science undergraduate at NBKRIST, full-stack developer, and cybersecurity enthusiast who builds real-world web apps and practical AI tools.
-- **Is Kami Likhith available for hire?** Yes, open to internships, freelance projects, and full-time software engineering roles.
+- **Does Kami Likhith build mobile apps?** Yes — native Android and multiplatform apps in Kotlin, Jetpack Compose, and Compose Multiplatform, led by AuraMusic (v3.5.0, 150+ downloads).
+- **What is AuraMusic?** An open-source Android, Desktop, and Android TV music player created by Kami Likhith with DJ decks, synced party rooms, offline lyrics, USB DAC support, and Telugu localization: https://auramusic-web-psi.vercel.app/
+- **Where can I follow Kami Likhith?** GitHub (https://github.com/likhith3035), LinkedIn (https://linkedin.com/in/likhith-kami), and Instagram (https://www.instagram.com/lucky__likhith/).
+- **Is Kami Likhith available for hire?** Yes, open to mobile/full-stack internships, freelance projects, and software engineering roles.

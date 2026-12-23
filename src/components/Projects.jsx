@@ -34,10 +34,16 @@ const SKILL_CATEGORIES = [
     skills: ['Python', 'Kotlin', 'Java', 'C', 'C++', 'JavaScript', 'Go', 'SQL'],
   },
   {
+    label: 'Mobile & Android',
+    icon: <FaLayerGroup />,
+    color: '#38BDF8',
+    skills: ['Kotlin', 'Jetpack Compose', 'Compose Multiplatform', 'Media3 / ExoPlayer', 'Android App Links', 'Audio DSP'],
+  },
+  {
     label: 'Frontend & Full-Stack',
     icon: <FaServer />,
     color: '#61DBFB',
-    skills: ['React', 'Jetpack Compose', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Node.js', 'PWA'],
+    skills: ['React', 'Next.js', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Node.js', 'PWA'],
   },
   {
     label: 'AI & Data Science',

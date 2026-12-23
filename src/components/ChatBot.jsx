@@ -7,8 +7,8 @@ const KB = [
   {
     keywords: ['who', 'name', 'about', 'yourself', 'introduce', 'likhith', 'kami'], weight: 2,
     answers: [
-      "I'm Kami Likhith — a B.Tech AI & Data Science student at NBKRIST. I build web applications with React and Next.js, experiment with local AI models, and practice ethical hacking.",
-      "Hey! I'm Likhith — a developer and AI undergraduate specializing in React, Next.js, Python, Supabase, and applied AI tools.",
+      "I'm Kami Likhith — a B.Tech AI & Data Science student at NBKRIST. I build Android & multiplatform mobile apps (like AuraMusic), full-stack web applications with React and Next.js, applied AI tools, and security software.",
+      "Hey! I'm Likhith — a mobile app and full-stack developer building with Kotlin, Jetpack Compose, React, Next.js, Go, Python, and Supabase.",
     ],
     followUps: [
       { label: 'Tech Stack', q: 'What is your tech stack?' },
@@ -18,7 +18,7 @@ const KB = [
   {
     keywords: ['skill', 'tech', 'stack', 'language', 'know', 'frontend', 'backend', 'framework'], weight: 2,
     answers: [
-      "My full stack:\n• Languages: C, C++, Python, Java, JavaScript, HTML, CSS\n• Frontend: React, Vite, Tailwind CSS, Framer Motion\n• Backend: Firebase, Supabase, Node.js\n• AI Tools: Ollama, Cursor, Antigravity IDE\n• Security: Metasploit, AES-256, Ethical Hacking\n• Deploy: Netlify, Vercel",
+      "My full stack:\n• Mobile & Multiplatform: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer, Android App Links\n• Languages: Kotlin, Python, Go, Java, C, C++, JavaScript, SQL\n• Web & Frontend: React, Next.js, Vite, Tailwind CSS, Framer Motion\n• Backend: Go WebSockets, Firebase, Supabase, Node.js\n• AI Tools: Ollama, LangChain, Sarvam AI, Cursor\n• Security: Metasploit, AES-256, Ethical Hacking",
     ],
     followUps: [
       { label: 'Key Projects', q: 'What projects did you build?' },
@@ -28,12 +28,22 @@ const KB = [
   {
     keywords: ['project', 'built', 'portfolio', 'made', 'app', 'codebase', 'develop'], weight: 2,
     answers: [
-      "Key projects in my portfolio:\n• SV Care Diagnostics — Clinical pathology & real-time lab platform (Next.js 14 + WhatsApp API)\n• CampusIQ — AI student analytics & success platform (Next.js 14 + scikit-learn)\n• StudentHub — campus collaboration PWA (Supabase + Sarvam AI)\n• Secure Vault — AES-256 folder encryption (Python)\n• Incog Talkk — WebRTC-powered anonymous chat\n• Dept. AI Bot — RAG chatbot (LangChain/Flask)\n• Hostel Portal — Firebase room allocation system",
+      "Key projects in my portfolio:\n• AuraMusic (v3.5.0, 150+ downloads) — Multiplatform Android, Desktop & TV music player with DJ decks, synced rooms & Telugu UI\n• SV Care Diagnostics — Clinical pathology & real-time lab platform (Next.js 14 + WhatsApp API)\n• CampusIQ — AI student analytics & success platform (Next.js 14 + scikit-learn)\n• StudentHub — campus collaboration PWA (Supabase + Sarvam AI)\n• Secure Vault — AES-256 folder encryption (Python)\n• Incog Talkk — WebRTC-powered anonymous chat\n• Hostel Portal — Firebase room allocation system",
     ],
     followUps: [
+      { label: 'AuraMusic App', q: 'Tell me about AuraMusic' },
       { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' },
-      { label: 'CampusIQ Analytics', q: 'Tell me about CampusIQ' },
-      { label: 'StudentHub PWA', q: 'Tell me about StudentHub' }
+      { label: 'CampusIQ Analytics', q: 'Tell me about CampusIQ' }
+    ]
+  },
+  {
+    keywords: ['auramusic', 'aura music', 'aura', 'music', 'dj', 'mobile', 'android', 'kotlin', 'compose', 'apk', 'player', 'lyrics'], weight: 3,
+    answers: [
+      "AuraMusic (v3.5.0) is my flagship open-source mobile & multiplatform music app with 150+ downloads across Android, Desktop, and Android TV. Built with Kotlin, Jetpack Compose, Compose Multiplatform, Media3/ExoPlayer, and a custom Go WebSocket backend.\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
+    ],
+    followUps: [
+      { label: 'Tech Stack', q: 'What is your tech stack?' },
+      { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' }
     ]
   },
   {
@@ -149,7 +159,7 @@ const KB = [
   {
     keywords: ['social', 'instagram', 'linkedin', 'insta', 'twitter'], weight: 2,
     answers: [
-      "Connect with me:\n• LinkedIn: linkedin.com/in/likhith-kami\n• Instagram: @lucky__likhith\n• GitHub: github.com/likhith3035",
+      "Connect with me:\n• Instagram: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)\n• LinkedIn: https://linkedin.com/in/likhith-kami\n• GitHub: https://github.com/likhith3035\n• AuraMusic Portal: https://auramusic-web-psi.vercel.app/",
     ],
     followUps: [
       { label: 'Contact Email', q: 'How can I contact you?' },

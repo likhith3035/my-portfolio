@@ -1,14 +1,14 @@
 import React, { useRef } from 'react';
 
 const ITEMS = [
-  { text: 'Vibe Coder',              emoji: '⚡', accent: true  },
-  { text: 'AI & Data Science',       emoji: '🤖', accent: false },
-  { text: 'Cybersecurity Expert',    emoji: '🔒', accent: true  },
+  { text: 'Mobile App Developer',    emoji: '📱', accent: true  },
+  { text: 'Kotlin & Jetpack Compose', emoji: '⚡', accent: false },
+  { text: 'AuraMusic v3.5.0',        emoji: '🎧', accent: true  },
   { text: 'Full Stack Developer',    emoji: '💻', accent: false },
-  { text: 'Open Source',             emoji: '🌐', accent: true  },
-  { text: 'RAG Systems',             emoji: '🧠', accent: false },
+  { text: 'AI & Data Science',       emoji: '🤖', accent: true  },
+  { text: 'Cybersecurity & AES-256', emoji: '🔒', accent: false },
   { text: 'IEEE 2nd Prize',          emoji: '🏆', accent: true  },
-  { text: 'React · Firebase · Supabase', emoji: '🚀', accent: false },
+  { text: 'React · Go · Supabase',   emoji: '🚀', accent: false },
 ];
 
 function Track({ reverse }) {

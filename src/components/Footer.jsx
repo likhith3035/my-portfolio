@@ -6,7 +6,7 @@ import { sound } from '../utils/sound';
 const SOCIALS = [
   { href: 'https://github.com/likhith3035',                               icon: <FaGithub />,    label: 'GitHub'    },
   { href: 'https://linkedin.com/in/likhith-kami',                        icon: <FaLinkedin />,  label: 'LinkedIn'  },
-  { href: 'https://www.instagram.com/lucky__likhith',                    icon: <FaInstagram />, label: 'Instagram' },
+  { href: 'https://www.instagram.com/lucky__likhith/',                   icon: <FaInstagram />, label: 'Instagram' },
 ];
 
 export default function Footer() {

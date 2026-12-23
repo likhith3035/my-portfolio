@@ -7,6 +7,7 @@ import { sound } from '../utils/sound';
 
 /* ─── Typewriter ─── */
 const ROLES = [
+  { text: 'Mobile App Developer', color: '#38BDF8' },
   { text: 'Full Stack Developer', color: 'var(--accent)' },
   { text: 'Cybersecurity Enthusiast', color: '#14B8A6' },
   { text: 'AI & ML Explorer', color: '#A855F7' },
@@ -109,17 +110,18 @@ function MagneticCTA({ children }) {
 }
 
 const STATS = [
-  { raw: '5', suffix: '+', label: 'Projects' },
+  { raw: '150', suffix: '+', label: 'App Installs' },
+  { raw: '6', suffix: '+', label: 'Projects' },
   { raw: '2', suffix: 'nd', label: 'IEEE Prize' },
-  { raw: '36', suffix: 'hr', label: 'Hackathons' },
 ];
 const SOCIALS = [
   { href: 'https://github.com/likhith3035', icon: <FaGithub />, label: 'GitHub' },
   { href: 'https://linkedin.com/in/likhith-kami', icon: <FaLinkedin />, label: 'LinkedIn' },
-  { href: 'https://www.instagram.com/lucky__likhith', icon: <FaInstagram />, label: 'Instagram' },
+  { href: 'https://www.instagram.com/lucky__likhith/', icon: <FaInstagram />, label: 'Instagram' },
 ];
 const TECH_PILLS = [
-  { icon: <FaCode />, label: 'React', color: '#61DBFB' },
+  { icon: <FaCode />, label: 'Android / Kotlin', color: '#38BDF8' },
+  { icon: <FaCode />, label: 'React / Next.js', color: '#61DBFB' },
   { icon: <FaShieldAlt />, label: 'Security', color: '#E67E22' },
   { icon: <FaBrain />, label: 'AI / ML', color: '#A855F7' },
 ];
@@ -256,7 +258,7 @@ export default function Hero({ theme, introFinished = true }) {
             </motion.div>
 
             <motion.p variants={fadeUp} className={`text-sm font-medium leading-relaxed px-2 ${bodyColor}`}>
-              B.Tech AI & Data Science @ NBKRIST · Building responsive web apps, experimenting with machine learning, and exploring cybersecurity.
+              B.Tech AI & Data Science @ NBKRIST · Building Android, Desktop & web apps, applied AI tools, and security software.
             </motion.p>
 
             {/* Tech pills */}
@@ -351,7 +353,7 @@ export default function Hero({ theme, introFinished = true }) {
             </motion.div>
 
             <motion.p variants={fadeUp} className={`text-lg font-medium max-w-lg leading-relaxed ${bodyColor}`}>
-              Building responsive web applications, experimenting with AI tools, and exploring cybersecurity fundamentals from idea to deployment.
+              Building Android & multiplatform mobile apps (Kotlin, Compose), full-stack web platforms, AI tools, and security software from idea to production.
             </motion.p>
 
             {/* Tech pills — desktop */}
