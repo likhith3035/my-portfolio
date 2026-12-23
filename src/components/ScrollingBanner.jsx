@@ -5,7 +5,7 @@ const ITEMS = [
   { text: 'Kotlin & Jetpack Compose', emoji: '⚡', accent: false },
   { text: 'AuraMusic v3.5.0',        emoji: '🎧', accent: true  },
   { text: 'Full Stack Developer',    emoji: '💻', accent: false },
-  { text: 'AI & Data Science',       emoji: '🤖', accent: true  },
+  { text: 'AI Developer',            emoji: '🤖', accent: true  },
   { text: 'Cybersecurity & AES-256', emoji: '🔒', accent: false },
   { text: 'IEEE 2nd Prize',          emoji: '🏆', accent: true  },
   { text: 'React · Go · Supabase',   emoji: '🚀', accent: false },

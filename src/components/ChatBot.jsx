@@ -7,8 +7,8 @@ const KB = [
   {
     keywords: ['who', 'name', 'about', 'yourself', 'introduce', 'likhith', 'kami'], weight: 2,
     answers: [
-      "I'm Kami Likhith — a B.Tech AI & Data Science student at NBKRIST. I build Android & multiplatform mobile apps (like AuraMusic), full-stack web applications with React and Next.js, applied AI tools, and security software.",
-      "Hey! I'm Likhith — a mobile app and full-stack developer building with Kotlin, Jetpack Compose, React, Next.js, Go, Python, and Supabase.",
+      "I'm Kami Likhith — a B.Tech AI & Data Science student at NBKRIST. I'm a Mobile App, AI & Full-Stack Developer building Android & multiplatform apps (like AuraMusic), web platforms with React and Next.js, RAG/LLM AI apps, and security software.",
+      "Hey! I'm Likhith — a Mobile App, AI & Full-Stack Developer building with Kotlin, Jetpack Compose, Python, LangChain, React, Next.js, Go, and Supabase.",
     ],
     followUps: [
       { label: 'Tech Stack', q: 'What is your tech stack?' },

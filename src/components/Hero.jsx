@@ -8,9 +8,9 @@ import { sound } from '../utils/sound';
 /* ─── Typewriter ─── */
 const ROLES = [
   { text: 'Mobile App Developer', color: '#38BDF8' },
+  { text: 'AI Developer', color: '#A855F7' },
   { text: 'Full Stack Developer', color: 'var(--accent)' },
   { text: 'Cybersecurity Enthusiast', color: '#14B8A6' },
-  { text: 'AI & ML Explorer', color: '#A855F7' },
   { text: 'Software Engineer', color: 'var(--accent-secondary)' },
 ];
 
@@ -123,7 +123,7 @@ const TECH_PILLS = [
   { icon: <FaCode />, label: 'Android / Kotlin', color: '#38BDF8' },
   { icon: <FaCode />, label: 'React / Next.js', color: '#61DBFB' },
   { icon: <FaShieldAlt />, label: 'Security', color: '#E67E22' },
-  { icon: <FaBrain />, label: 'AI / ML', color: '#A855F7' },
+  { icon: <FaBrain />, label: 'AI Developer', color: '#A855F7' },
 ];
 
 const stagger = { show: { transition: { staggerChildren: 0.09 } } };

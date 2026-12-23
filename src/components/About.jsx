@@ -118,7 +118,7 @@ export default function About() {
           <h2 className="section-heading">About Me</h2>
           <div className="w-12 h-1 bg-[var(--accent)] rounded-full mx-auto mt-3" />
           <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium max-w-xl mx-auto pt-1">
-            Mobile app & full-stack software engineer at NBKRIST. I build Android & multiplatform apps like AuraMusic, production web platforms, applied AI tools, and security software.
+            Mobile app, AI & full-stack developer at NBKRIST. I build Android & multiplatform apps like AuraMusic, production web platforms, practical AI applications, and security software.
           </p>
         </motion.div>
 
@@ -133,7 +133,7 @@ export default function About() {
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                  Mobile & Full-Stack Developer
+                  Mobile, AI & Full-Stack Developer
                 </span>
                 <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500">
                   Based in India

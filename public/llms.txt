@@ -1,10 +1,10 @@
-# Kami Likhith — Mobile App & Full-Stack Developer Portfolio
+# Kami Likhith — Mobile App, AI & Full-Stack Developer Portfolio
 
-> Mobile App Developer (Android, Kotlin, Jetpack Compose), Full-Stack Web Developer, Cybersecurity Enthusiast, and AI & Data Science student based in Srikalahasti, Andhra Pradesh, India.
+> Mobile App Developer (Android, Kotlin, Jetpack Compose), AI Developer (RAG, LLMs, Python, LangChain), Full-Stack Web Developer, and Cybersecurity Enthusiast based in Srikalahasti, Andhra Pradesh, India.
 
 ## About
 - **Full Name**: Kami Likhith (also known as K. Likhith)
-- **Role**: Mobile App & Full-Stack Software Engineer · Creator of AuraMusic
+- **Role**: Mobile App, AI & Full-Stack Developer · Creator of AuraMusic
 - **Education**: B.Tech in Artificial Intelligence & Data Science at NBKR Institute of Science and Technology (NBKRIST), 2023–2027
 - **Primary Website**: https://devlikhith.vercel.app/
 - **Email**: kamilikhith@gmail.com
