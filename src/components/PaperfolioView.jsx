@@ -591,7 +591,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center flex-wrap gap-2">
                       <a
                         href="https://github.com/likhith3035"
                         target="_blank"
@@ -607,6 +607,14 @@ export default function PaperfolioView({ onSwitchToModern }) {
                         className="px-3 py-1 bg-[#0a66c2] text-white font-mono text-[10px] font-bold uppercase tracking-wider rounded-[2px] shadow hover:bg-[#14171f] transition-colors"
                       >
                         LinkedIn ↗
+                      </a>
+                      <a
+                        href="https://www.instagram.com/lucky__likhith/"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-1 bg-gradient-to-r from-[#f09433] via-[#dc2743] to-[#bc1888] text-white font-mono text-[10px] font-bold uppercase tracking-wider rounded-[2px] shadow hover:opacity-90 transition-opacity"
+                      >
+                        Instagram ↗
                       </a>
                     </div>
                   </div>
@@ -636,9 +644,9 @@ export default function PaperfolioView({ onSwitchToModern }) {
                         </div>
                       </div>
                       <div>
-                        <div className="text-sm sm:text-base font-black text-[#142552]">7.5 / 10</div>
+                        <div className="text-sm sm:text-base font-black text-[#142552]">{PROJECTS.length}</div>
                         <div className="text-[9px] uppercase tracking-wider text-[#1b2232]/65 font-bold">
-                          CGPA
+                          Projects
                         </div>
                       </div>
                       <div>
@@ -921,10 +929,19 @@ export default function PaperfolioView({ onSwitchToModern }) {
                           href="https://linkedin.com/in/likhith-kami"
                           target="_blank"
                           rel="noreferrer"
-                          className="block hover:text-[#e65120]"
+                          className="block border-b border-black/15 pb-1.5 hover:text-[#e65120]"
                         >
                           <div className="text-[9px] uppercase opacity-60">LinkedIn</div>
                           <div className="font-bold">linkedin.com/in/likhith-kami</div>
+                        </a>
+                        <a
+                          href="https://www.instagram.com/lucky__likhith/"
+                          target="_blank"
+                          rel="noreferrer"
+                          className="block hover:text-[#e65120]"
+                        >
+                          <div className="text-[9px] uppercase opacity-60">Instagram</div>
+                          <div className="font-bold">@lucky__likhith</div>
                         </a>
                       </div>
                     </div>
