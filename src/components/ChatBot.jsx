@@ -76,6 +76,8 @@ const KB = [
     answers: [
       "Secure Vault is a desktop folder encryption suite using AES-256-CBC with randomized filename obfuscation and Gmail API OTP verification.\nRepo: https://github.com/likhith3035/secure-vault-folder-encryption",
     ],
+    moreDetails:
+      "Secure Vault details:\n• Encrypts entire local folders using AES-256-CBC symmetric cryptography.\n• Adds randomized filename obfuscation so sensitive directory contents stay hidden.\n• Sends verification keys/OTP securely via Gmail API.\nRepo: https://github.com/likhith3035/secure-vault-folder-encryption",
     followUps: [
       { label: 'Cybersecurity', q: 'Tell me about your cybersecurity experience' },
       { label: 'All Projects', q: 'What projects did you build?' },
@@ -89,6 +91,8 @@ const KB = [
     answers: [
       "Incog Talkk is an anonymous real-time WebRTC P2P chat platform with a lightweight mobile-first UI.\nLive: https://incogtalkk.netlify.app/\nRepo: https://github.com/likhith3035/livetalkbylikki",
     ],
+    moreDetails:
+      "Incog Talkk details:\n• Peer-to-peer real-time messaging powered by WebRTC.\n• Anonymous, no-account flow with a lightweight mobile-first interface built in HTML, CSS & JS.\nLive: https://incogtalkk.netlify.app/\nRepo: https://github.com/likhith3035/livetalkbylikki",
     followUps: [
       { label: 'Hostel Portal', q: 'Tell me about Hostel Portal' },
       { label: 'All Projects', q: 'What projects did you build?' },
@@ -102,6 +106,8 @@ const KB = [
     answers: [
       "Hostel Portal is a Firebase-powered institutional management system for NBKR with real-time room allocation, mess menus, and student services.\nLive: https://nbkristhostelportal.netlify.app/\nRepo: https://github.com/likhith3035/hostel-portal-2",
     ],
+    moreDetails:
+      "Hostel Portal details:\n• Built with React + Firebase Firestore for instant real-time room allocation, mess menu updates, and hostel services.\nLive: https://nbkristhostelportal.netlify.app/\nRepo: https://github.com/likhith3035/hostel-portal-2",
     followUps: [
       { label: 'Incog Talkk', q: 'Tell me about Incog Talkk' },
       { label: 'Contact', q: 'How can I contact you?' },
@@ -115,6 +121,8 @@ const KB = [
     answers: [
       "Hackathon highlights:\n• 2nd Prize Winner — IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25, NBKRIST)\n• National Finalist — HackPrix Season 3 (36-hour sprint, StudentHub PWA)\n• Hackathon Recognition — Mission Schrödinger's Cat (SRM AP University, 1,200+ participants)",
     ],
+    moreDetails:
+      "More about Likhith's hackathons:\n• IEEE-CIS Chatbot Buildathon (2nd Prize): Built & deployed a working conversational AI chatbot under timed contest conditions at TECHTATVA 2K25.\n• HackPrix Season 3 (National Finalist): Shipped StudentHub PWA with Supabase + Sarvam AI voice assistant in 36 hours.\n• Mission Schrödinger's Cat (SRM AP): Competed among 1,200+ participants and earned hackathon recognition.",
     followUps: [
       { label: 'StudentHub', q: 'Tell me about StudentHub' },
       { label: 'Experience', q: 'Tell me about your experience' },
@@ -128,6 +136,8 @@ const KB = [
     answers: [
       "Cybersecurity Intern at Supraja Technologies (June–July 2025): worked on hands-on penetration testing with Metasploit, vulnerability assessments, and network security auditing. Also built Secure Vault (AES-256-CBC desktop encryption).",
     ],
+    moreDetails:
+      "Experience & security deep dive:\n• On-site Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• Focus: Metasploit penetration testing, vulnerability analysis, ethical hacking & network hardening.\n• Related build: Secure Vault — AES-256-CBC folder encryption with Gmail API OTP delivery.",
     followUps: [
       { label: 'Secure Vault', q: 'Tell me about Secure Vault' },
       { label: 'Resume', q: 'Show me your resume' },
@@ -203,12 +213,14 @@ const KB = [
   },
   {
     id: 'contact',
-    phrases: ['contact you', 'get in touch', 'reach out', 'hire you', 'available for hire'],
-    keywords: ['contact', 'email', 'phone', 'reach', 'hire', 'freelance', 'available', 'internship', 'whatsapp', 'message'],
+    phrases: ['contact you', 'get in touch', 'reach out', 'hire you', 'available for hire', 'mail id', 'email id', 'phone number', 'mobile number', 'contact number', 'his mail', 'your mail'],
+    keywords: ['contact', 'email', 'mail', 'gmail', 'phone', 'number', 'call', 'reach', 'hire', 'freelance', 'available', 'internship', 'whatsapp', 'message'],
     weight: 3,
     answers: [
       "Reach Kami Likhith directly:\n• Email: kamilikhith@gmail.com\n• Phone: +91 8885426155\n• LinkedIn: https://linkedin.com/in/likhith-kami\n\nOpen to mobile/full-stack internships, freelance projects, and engineering roles.",
     ],
+    moreDetails:
+      "All contact & social channels:\n• Email: kamilikhith@gmail.com\n• Phone: +91 8885426155\n• GitHub: https://github.com/likhith3035\n• LinkedIn: https://linkedin.com/in/likhith-kami\n• Instagram: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)\n\nUse the buttons below to send a message directly or copy his email.",
     actions: [
       { type: 'contact', label: 'Send Message' },
       { type: 'copy-email', label: 'Copy Email' },
@@ -239,6 +251,8 @@ const KB = [
     answers: [
       "Kami Likhith (K. Likhith) is a Mobile App, AI & Full-Stack Developer pursuing B.Tech in AI & Data Science at NBKRIST (2023–2027). Creator of AuraMusic (v3.5.0), SV Care Diagnostics, and CampusIQ — building with Kotlin, Jetpack Compose, Python, React, Next.js, and Go.",
     ],
+    moreDetails:
+      "More about Kami Likhith:\n• Based in Srikalahasti, Andhra Pradesh, India (IST / UTC+05:30).\n• B.Tech AI & Data Science @ NBKRIST (2023–2027) · CGPA: 7.5 / 10.\n• Former Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• 2nd Prize at IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25) & HackPrix Season 3 National Finalist.\n• Flagship project: AuraMusic v3.5.0 (400K+ lines, 150+ downloads across Android, Desktop & TV).\n• Open to internships, freelance projects, and software engineering roles.",
     followUps: [
       { label: 'Projects', q: 'What projects did you build?' },
       { label: 'Tech Stack', q: 'What is your tech stack?' },
