@@ -40,7 +40,7 @@ function Paperclip() {
     <svg
       viewBox="0 0 64 140"
       aria-hidden="true"
-      className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 w-10 sm:w-12 h-24 sm:h-28 z-40 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)]"
+      className="pointer-events-none absolute -top-6 sm:-top-9 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-16 sm:h-28 z-40 drop-shadow-[0_6px_8px_rgba(0,0,0,0.35)]"
     >
       <defs>
         <linearGradient id="clipMetal" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -116,15 +116,15 @@ function PolaroidStack({ project }) {
 
   return (
     <div className="relative flex flex-col items-center gap-3 select-none">
-      <div className="relative w-full max-w-[360px]">
+      <div className="relative w-full max-w-[290px] sm:max-w-[360px]">
         {/* Back tilted card */}
         {images.length > 1 && (
-          <div className="absolute inset-0 bg-white rounded-md shadow-md border border-zinc-200 -rotate-3 translate-x-1 translate-y-1 pointer-events-none" />
+          <div className="absolute inset-0 bg-white rounded-md shadow-md border border-zinc-200 -rotate-2 sm:-rotate-3 translate-x-1 translate-y-1 pointer-events-none" />
         )}
         {/* Front Polaroid frame */}
         <div
-          className={`relative bg-white p-2.5 pb-4 rounded-md shadow-[0_14px_32px_rgba(15,23,42,0.22)] border border-zinc-200 transition-transform duration-300 ${
-            project.isMobileApp ? 'rotate-2 hover:rotate-0' : 'rotate-1 hover:rotate-0'
+          className={`relative bg-white p-2 pb-3 sm:p-2.5 sm:pb-4 rounded-md shadow-[0_12px_28px_rgba(15,23,42,0.22)] border border-zinc-200 transition-transform duration-300 ${
+            project.isMobileApp ? 'rotate-1 sm:rotate-2 hover:rotate-0' : 'rotate-0 sm:rotate-1 hover:rotate-0'
           }`}
         >
           <button
@@ -135,7 +135,7 @@ function PolaroidStack({ project }) {
             }}
             aria-label={`Zoom ${current.title}`}
             className={`relative w-full block overflow-hidden rounded-sm bg-zinc-100 cursor-zoom-in ${
-              project.isMobileApp ? 'aspect-[9/16] max-h-[270px] mx-auto' : 'aspect-[16/10]'
+              project.isMobileApp ? 'aspect-[9/16] max-h-[210px] sm:max-h-[270px] mx-auto' : 'aspect-[16/10]'
             }`}
           >
             <AnimatePresence mode="wait">
@@ -338,7 +338,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
 
   return (
     <div
-      className="min-h-screen w-full relative overflow-x-hidden flex flex-col items-center justify-center px-3 sm:px-6 pt-12 pb-20 text-[#1b2232]"
+      className="min-h-[100dvh] w-full relative overflow-x-hidden flex flex-col items-center justify-start lg:justify-center px-3 sm:px-6 pt-4 sm:pt-12 pb-28 sm:pb-24 text-[#1b2232]"
       style={{
         backgroundColor: '#2952ad',
         backgroundImage:
@@ -347,7 +347,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
       }}
     >
       {/* Mobile / Tablet Sticky Tab Strip */}
-      <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto max-w-full pb-4 mb-2 px-1">
+      <div className="lg:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 mb-7 px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
           onClick={() => goTo(0)}
@@ -427,6 +427,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
           <motion.section
             key={activeCard.id}
             drag="x"
+            dragDirectionLock
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.14}
             onDragEnd={handleCardDragEnd}
@@ -444,7 +445,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
               rotateY: direction >= 0 ? 14 : -14,
             }}
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 rounded-[4px] min-h-[500px] sm:min-h-[520px] p-6 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.65)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
+            className="relative z-20 rounded-[4px] min-h-[430px] sm:min-h-[520px] p-4 pt-9 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.65)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
             style={{
               backgroundColor: activeCard.bg,
               backgroundImage: `repeating-linear-gradient(to bottom, transparent, transparent 29px, ${activeCard.lineColor} 30px)`,
@@ -483,26 +484,26 @@ export default function PaperfolioView({ onSwitchToModern }) {
               <rect width="100%" height="100%" filter="url(#paperGrain)" />
             </svg>
             {/* Card Top Bar */}
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
-              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1b2232]/70 font-bold">
+            <div className="relative z-10 flex items-center justify-between gap-2 mb-4 sm:mb-6">
+              <div className="font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#1b2232]/70 font-bold truncate max-w-[46%] sm:max-w-none">
                 {activeCard.id === 'cover'
-                  ? '[ SRIKALAHASTI, INDIA ]'
+                  ? '[ SRIKALAHASTI, IN ]'
                   : activeCard.project
-                    ? `${String(activeCard.projectIndex).padStart(2, '0')} / ${String(PROJECTS.length).padStart(2, '0')} · ${activeCard.project.categories.join(' / ')}`
+                    ? `${String(activeCard.projectIndex).padStart(2, '0')}/${String(PROJECTS.length).padStart(2, '0')} · ${activeCard.project.categories[0]}`
                     : `[ ${activeCard.section.toUpperCase()} ]`}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     sound.click();
                     onSwitchToModern();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] border border-[#1b2232]/30 bg-white/75 hover:bg-white text-[10px] font-mono font-bold uppercase tracking-wider text-[#1b2232] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-[3px] border border-[#1b2232]/30 bg-white/80 hover:bg-white text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-[#1b2232] transition-colors cursor-pointer"
                 >
-                  <FaLayerGroup size={10} />
-                  <span>Modern View</span>
+                  <FaLayerGroup size={9} />
+                  <span>Modern</span>
                 </button>
                 <button
                   type="button"
@@ -510,9 +511,9 @@ export default function PaperfolioView({ onSwitchToModern }) {
                     sound.click();
                     window.__openContactModal?.();
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[3px] bg-[#1b2232] text-[#f7f2e7] hover:bg-[#E67E22] text-[10px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-[3px] bg-[#1b2232] text-[#f7f2e7] hover:bg-[#E67E22] text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
-                  <span>Email Me →</span>
+                  <span>Email →</span>
                 </button>
               </div>
             </div>
@@ -904,8 +905,8 @@ export default function PaperfolioView({ onSwitchToModern }) {
         </AnimatePresence>
       </div>
 
-      {/* Bottom Slim Progress Scrubber + Sound Toggle */}
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-full bg-[#142552]/80 backdrop-blur-md border border-white/15 shadow-lg">
+      {/* Bottom Slim Progress Scrubber + Sound Toggle (Left-shifted on mobile to clear ChatBot FAB) */}
+      <div className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2 rounded-full bg-[#142552]/85 backdrop-blur-md border border-white/15 shadow-lg">
         <button
           type="button"
           onClick={toggleSound}
@@ -926,7 +927,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
           value={currentIdx}
           onChange={(e) => goTo(Number(e.target.value))}
           aria-label="Jump to portfolio card"
-          className="w-32 sm:w-52 accent-[#f7f2e7] cursor-pointer"
+          className="w-24 sm:w-52 accent-[#f7f2e7] cursor-pointer"
         />
         <span className="font-mono text-[10px] font-bold text-white/85">
           {String(total).padStart(2, '0')}
