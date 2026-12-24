@@ -8,8 +8,6 @@ import Support from './components/Support';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import { Analytics } from '@vercel/analytics/react';
-import { FaStickyNote } from 'react-icons/fa';
-import { sound } from './utils/sound';
 
 // Code-split modals, alternate views, and secondary overlays
 const ContactModal = lazy(() => import('./components/ContactModal'));
@@ -38,18 +36,48 @@ export default function App() {
     }
   });
 
-  const [viewMode, setViewMode] = useState(() => {
+  const isPaperUrl = () => {
     try {
-      return localStorage.getItem('portfolio_view_mode') === 'paper' ? 'paper' : 'modern';
+      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+      const hash = window.location.hash.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      return (
+        path === '/paper' ||
+        path === '/papertheme' ||
+        hash === '#paper' ||
+        hash === '#papertheme' ||
+        params.has('paper') ||
+        params.has('papertheme') ||
+        params.get('theme')?.toLowerCase() === 'paper' ||
+        params.get('view')?.toLowerCase() === 'paper'
+      );
     } catch {
-      return 'modern';
+      return false;
     }
-  });
+  };
+
+  const [viewMode, setViewMode] = useState(() => (isPaperUrl() ? 'paper' : 'modern'));
 
   useEffect(() => {
-    try { localStorage.setItem('portfolio_view_mode', viewMode); } catch (e) { console.warn(e); }
+    const syncFromUrl = () => setViewMode(isPaperUrl() ? 'paper' : 'modern');
+    window.addEventListener('popstate', syncFromUrl);
+    window.addEventListener('hashchange', syncFromUrl);
+    return () => {
+      window.removeEventListener('popstate', syncFromUrl);
+      window.removeEventListener('hashchange', syncFromUrl);
+    };
+  }, []);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [viewMode]);
+
+  const switchToModern = () => {
+    if (window.location.pathname !== '/' || window.location.search || window.location.hash) {
+      window.history.pushState({}, '', '/');
+    }
+    setViewMode('modern');
+  };
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -93,7 +121,7 @@ export default function App() {
             </div>
           }
         >
-          <PaperfolioView onSwitchToModern={() => setViewMode('modern')} />
+          <PaperfolioView onSwitchToModern={switchToModern} />
         </Suspense>
       ) : (
         <>
@@ -107,20 +135,6 @@ export default function App() {
           </main>
           <Footer />
           <ScrollToTop />
-
-          {/* Switch to Paperfolio Interactive Deck */}
-          <button
-            type="button"
-            onClick={() => {
-              sound.click();
-              setViewMode('paper');
-            }}
-            aria-label="Switch to Paperfolio interactive card deck view"
-            className="fixed bottom-20 left-4 md:bottom-5 md:left-5 z-[85] inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#2d59b8] hover:bg-[#1e4099] text-[#f7f2e7] border border-white/20 shadow-[0_8px_24px_rgba(45,89,184,0.4)] text-xs font-bold tracking-tight transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <FaStickyNote size={12} className="text-[#fde047]" />
-            <span>Paper View</span>
-          </button>
         </>
       )}
 

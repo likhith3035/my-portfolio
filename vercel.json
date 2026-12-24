@@ -3,6 +3,10 @@
   "cleanUrls": true,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/paper", "destination": "/index.html" },
+    { "source": "/papertheme", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
