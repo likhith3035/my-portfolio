@@ -15,6 +15,8 @@ const KB = [
     answers: [
       "AuraMusic (v3.5.0) is Likhith's flagship open-source music player across Android, Desktop & Android TV with 150+ downloads and 400K+ (4L+) tracked lines (402,475 total lines across 1,263 files; 392,192 source lines).\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP bilingual lyrics, Bit-Perfect USB DAC output, and Telugu localization.\nPortal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
     ],
+    moreDetails:
+      "AuraMusic v3.5.0 deep dive:\n• Codebase breakdown: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ native audio & DSP, 6,125 Go backend, and 6,640 JS/MJS web & TV lines.\n• Architecture: Jetpack Compose / Compose Multiplatform, Media3 / ExoPlayer, custom Go WebSocket server for synced Listen Together rooms & Voice Notes.\n• Extras: Hands-free voice commands, parametric EQ, liquid glass UI, full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/",
     followUps: [
       { label: 'Tech Stack', q: 'What is your tech stack?' },
       { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' },
@@ -29,6 +31,8 @@ const KB = [
     answers: [
       "SV Care Health Diagnostics is a live production clinical lab platform for an ISO 9001:2015 diagnostic center in Srikalahasti. It includes a 100+ test catalogue, doorstep sample booking, WhatsApp prescription uploads, and bilingual English/Telugu UI.\nLive: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
     ],
+    moreDetails:
+      "SV Care Diagnostics details:\n• Built with Next.js 14 for a real ISO 9001:2015 certified clinical pathology lab in Srikalahasti.\n• Includes 100+ searchable diagnostic tests, automated home sample collection booking, WhatsApp API prescription photo quoting, and full English/Telugu accessibility.\nLive: https://svcarehealthdiagnostics.vercel.app/",
     followUps: [
       { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
@@ -42,6 +46,8 @@ const KB = [
     answers: [
       "CampusIQ is an AI student analytics & success platform built for the KPMG in India Hackathon by Team LEARNOVA (NBKRIST). It uses non-linear Student Success Scoring (S³), K-Means (k=4) clustering, SHAP explainability, and automated WhatsApp mentor alerts.\nLive: https://learnonva.vercel.app/\nRepo: https://github.com/likhith3035/smart-campus",
     ],
+    moreDetails:
+      "CampusIQ details:\n• Built by Team LEARNOVA (NBKRIST) for the KPMG in India Hackathon using Next.js 14 + scikit-learn.\n• Combines composite Student Success Scoring (S³), unsupervised K-Means (k=4) cohort clustering, Explainable AI (SHAP waterfall charts), and closed-loop WhatsApp mentor interventions.\nLive: https://learnonva.vercel.app/",
     followUps: [
       { label: 'StudentHub', q: 'Tell me about StudentHub' },
       { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
@@ -55,6 +61,8 @@ const KB = [
     answers: [
       "StudentHub is an all-in-one campus collaboration PWA with notes sharing, internship tracker, and Sarvam AI voice assistant — built in 36 hours at HackPrix Season 3 (National Finalist).\nLive: https://gensync-78.vercel.app/",
     ],
+    moreDetails:
+      "StudentHub details:\n• Stack: PWA backed by Supabase (PostgreSQL & Realtime) + Sarvam AI voice assistant.\n• Features: notes sharing, internship pipeline tracker, project collaborations, built in a 36-hour national sprint at HackPrix Season 3 (Lords Institute).\nLive: https://gensync-78.vercel.app/",
     followUps: [
       { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
       { label: 'Incog Talkk', q: 'Tell me about Incog Talkk' },
@@ -326,14 +334,17 @@ function matchLocalKB(input) {
   return { entry: best, score: bestScore };
 }
 
-function formatEntryReply(entry) {
+function formatEntryReply(entry, { detailed = false } = {}) {
   return {
-    text: entry.answers[0],
+    text: detailed && entry.moreDetails ? entry.moreDetails : entry.answers[0],
     followUps: entry.followUps || DEFAULT_FOLLOWUPS,
     actions: entry.actions || [],
     source: 'instant',
+    topicId: entry.id,
   };
 }
+
+const FOLLOW_UP_MORE_RE = /^(?:more|tell me more|more info|details|more details|explain|explain more|features|elaborate|go on|continue|deep dive|stack|how)\??$/i;
 
 function getFallbackReply() {
   return {
@@ -392,6 +403,7 @@ export default function ChatBot() {
   const [typing, setTyping] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [cooldownUntil, setCooldownUntil] = useState(0);
+  const lastTopicIdRef = useRef(null);
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -431,6 +443,7 @@ export default function ChatBot() {
   };
 
   const resetChat = () => {
+    lastTopicIdRef.current = null;
     setMessages(INITIAL_MESSAGES);
     setInput('');
     setTyping(false);
@@ -453,10 +466,26 @@ export default function ChatBot() {
     setInput('');
     setTyping(true);
 
-    // 1. Local-first: chip clicks and strong single-intent matches answer instantly with 0 API calls.
+    // 1. Follow-up intent ("more", "details", "explain") expands on the last discussed topic.
+    if (FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current) {
+      const prevEntry = KB.find((item) => item.id === lastTopicIdRef.current);
+      if (prevEntry?.moreDetails) {
+        setTimeout(() => {
+          setMessages((prev) => [
+            ...prev,
+            { from: 'bot', ...formatEntryReply(prevEntry, { detailed: true }) },
+          ]);
+          setTyping(false);
+        }, 180);
+        return;
+      }
+    }
+
+    // 2. Local-first: chip clicks and strong single-intent matches answer instantly with 0 API calls.
     const { entry, score } = matchLocalKB(text);
     const isShortSimple = text.split(/\s+/).length <= 8;
     if (entry && (fromChip || (score >= 3 && isShortSimple) || entry.exactOnly)) {
+      lastTopicIdRef.current = entry.id;
       setTimeout(() => {
         setMessages((prev) => [...prev, { from: 'bot', ...formatEntryReply(entry) }]);
         setTyping(false);
@@ -494,6 +523,7 @@ export default function ChatBot() {
 
       // 3. Rate-limited (429) or APIs down (503) -> fall back to local matcher smoothly.
       const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      if (entry) lastTopicIdRef.current = entry.id;
       const notice =
         res.status === 429
           ? `${data?.error || 'Rate limit reached.'}\n\n${fallbackMsg.text}`
@@ -504,6 +534,7 @@ export default function ChatBot() {
       ]);
     } catch {
       const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      if (entry) lastTopicIdRef.current = entry.id;
       setMessages((prev) => [...prev, { from: 'bot', ...fallbackMsg }]);
     } finally {
       setTyping(false);
