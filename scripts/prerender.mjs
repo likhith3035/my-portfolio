@@ -11,7 +11,7 @@ await build({
   publicDir: false,
   build: { ssr: 'src/prerender.jsx', outDir, emptyOutDir: false, minify: false },
 })
-const { render, previews } = await import('../' + outDir + '/prerender.js')
+const { render, previews, galleryImages } = await import('../' + outDir + '/prerender.js')
 const { markup, schema } = await render()
 if (!markup.includes('id="home"') || markup.includes('<!--$!')) throw Error('Incomplete portfolio render')
 const template = await readFile('dist/index.html', 'utf8')
@@ -39,5 +39,9 @@ for (const src of previews) {
     await sharp('public' + src).resize({ width }).webp({ quality: 85 })
       .toFile('dist/previews/' + src.split('/').pop() + '-' + width + '.webp')
   }
+}
+for (const src of galleryImages) {
+  await sharp('public' + src).resize({ width: 192, height: 168, fit: 'inside' }).webp({ quality: 79 })
+    .toFile('dist/previews/' + src.split('/').pop() + '-thumb.webp')
 }
 console.log('Prerendered portfolio and optimized', previews.length, 'project images.')

@@ -97,7 +97,9 @@ export default function MobilePhoneCarousel({ project, onOpenGallery }) {
         )}
 
         {/* Center Swipeable Hero Phone */}
-        <motion.div
+        <motion.button
+          type="button"
+          aria-label={`Open ${project.title} screenshots`}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.22}
@@ -126,13 +128,13 @@ export default function MobilePhoneCarousel({ project, onOpenGallery }) {
           </AnimatePresence>
 
           {/* Subtle Zoom Pill on Hover */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/75 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/75 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex justify-center">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 text-zinc-900 text-[10px] font-bold shadow">
               <FaExpand size={9} />
               <span>Full view</span>
             </span>
-          </div>
-        </motion.div>
+          </span>
+        </motion.button>
 
         {/* Right Navigation Arrow */}
         <button

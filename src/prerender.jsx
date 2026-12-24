@@ -4,6 +4,8 @@ import profile from './data/profile.json'
 import { PROJECTS } from './data/projects'
 import { DATAVALLEY_CREDENTIAL, SUPRAJA_CREDENTIAL } from './data/experience'
 
+export const galleryImages = PROJECTS.flatMap(project => (project.screenshots || []).map(screen => screen.src))
+
 export const previews = [
   ...PROJECTS.map(project => project.coverImage),
   ...PROJECTS.find(project => project.id === 'auramusic').screenshots.map(screen => screen.src),
