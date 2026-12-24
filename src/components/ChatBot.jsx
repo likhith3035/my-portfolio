@@ -480,25 +480,12 @@ export default function ChatBot() {
     setInput('');
     setTyping(true);
 
-    // 1. Follow-up intent ("more", "details", "explain") expands on the last discussed topic.
-    if (FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current) {
-      const prevEntry = KB.find((item) => item.id === lastTopicIdRef.current);
-      if (prevEntry?.moreDetails) {
-        setTimeout(() => {
-          setMessages((prev) => [
-            ...prev,
-            { from: 'bot', ...formatEntryReply(prevEntry, { detailed: true }) },
-          ]);
-          setTyping(false);
-        }, 180);
-        return;
-      }
-    }
-
-    // 2. Local-first: chip clicks and strong single-intent matches answer instantly with 0 API calls.
-    const { entry, score } = matchLocalKB(text);
-    const isShortSimple = text.split(/\s+/).length <= 8;
-    if (entry && (fromChip || (score >= 3 && isShortSimple) || entry.exactOnly)) {
+    // 1. Local-first ONLY for chip clicks and pure 1-word greetings/thanks (saves quota, stays instant).
+    //    All typed natural-language questions go straight to /api/chat (Groq -> Gemini),
+    //    with the local matcher + follow-up memory as fallback if offline or rate-limited.
+    const { entry } = matchLocalKB(text);
+    const wordCount = text.split(/\s+/).filter(Boolean).length;
+    if (entry && (fromChip || (entry.exactOnly && wordCount === 1))) {
       lastTopicIdRef.current = entry.id;
       setTimeout(() => {
         setMessages((prev) => [...prev, { from: 'bot', ...formatEntryReply(entry) }]);
@@ -535,8 +522,16 @@ export default function ChatBot() {
         return;
       }
 
-      // 3. Rate-limited (429) or APIs down (503) -> fall back to local matcher smoothly.
-      const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      // 3. Rate-limited (429) or APIs down (503) -> fall back to local matcher (with follow-up memory).
+      const prevEntry =
+        FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current
+          ? KB.find((item) => item.id === lastTopicIdRef.current)
+          : null;
+      const fallbackMsg = prevEntry?.moreDetails
+        ? formatEntryReply(prevEntry, { detailed: true })
+        : entry
+          ? formatEntryReply(entry)
+          : getFallbackReply();
       if (entry) lastTopicIdRef.current = entry.id;
       const notice =
         res.status === 429
@@ -547,7 +542,15 @@ export default function ChatBot() {
         { from: 'bot', ...fallbackMsg, text: notice, source: 'instant' },
       ]);
     } catch {
-      const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      const prevEntry =
+        FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current
+          ? KB.find((item) => item.id === lastTopicIdRef.current)
+          : null;
+      const fallbackMsg = prevEntry?.moreDetails
+        ? formatEntryReply(prevEntry, { detailed: true })
+        : entry
+          ? formatEntryReply(entry)
+          : getFallbackReply();
       if (entry) lastTopicIdRef.current = entry.id;
       setMessages((prev) => [...prev, { from: 'bot', ...fallbackMsg }]);
     } finally {
