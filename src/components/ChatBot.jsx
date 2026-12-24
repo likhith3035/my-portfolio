@@ -410,9 +410,22 @@ const INITIAL_MESSAGES = [
   },
 ];
 
+const STORAGE_KEY = 'likhith_portfolio_chat_v1';
+
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore storage errors (private mode / quota).
+    }
+    return INITIAL_MESSAGES;
+  });
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
@@ -420,6 +433,14 @@ export default function ChatBot() {
   const lastTopicIdRef = useRef(null);
   const endRef = useRef(null);
   const inputRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+    } catch {
+      // Ignore storage errors.
+    }
+  }, [messages]);
 
   useEffect(() => {
     window.__openChatBot = () => setOpen(true);
@@ -529,6 +550,17 @@ export default function ChatBot() {
     setMessages(INITIAL_MESSAGES);
     setInput('');
     setTyping(false);
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+
+  const copyReply = (text, idx) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedKey(`msg-${idx}`);
+    setTimeout(() => setCopiedKey(null), 1600);
   };
 
   const send = async (override, { fromChip = false } = {}) => {
@@ -581,7 +613,10 @@ export default function ChatBot() {
           {
             from: 'bot',
             text: data.reply,
-            followUps: getSmartFollowUps(data.reply, text, entry),
+            followUps:
+              Array.isArray(data.followUps) && data.followUps.length > 0
+                ? data.followUps
+                : getSmartFollowUps(data.reply, text, entry),
             actions: getSmartActions(data.reply, text, entry),
             source: data.provider === 'guardrail' ? 'instant' : 'ai',
           },
@@ -721,8 +756,17 @@ export default function ChatBot() {
                       >
                         {msg.from === 'bot' ? formatText(msg.text) : msg.text}
                         {msg.from === 'bot' && msg.source === 'ai' && (
-                          <span className="block mt-1.5 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
-                            AI reply
+                          <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
+                            <span>AI reply</span>
+                            <button
+                              type="button"
+                              onClick={() => copyReply(msg.text, i)}
+                              aria-label="Copy reply"
+                              className="inline-flex items-center gap-1 hover:text-[#E67E22] transition-colors cursor-pointer"
+                            >
+                              {copiedKey === `msg-${i}` ? <FaCheck size={8} /> : <FaCopy size={8} />}
+                              <span>{copiedKey === `msg-${i}` ? 'Copied' : 'Copy'}</span>
+                            </button>
                           </span>
                         )}
                       </div>
