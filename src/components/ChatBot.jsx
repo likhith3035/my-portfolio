@@ -1,403 +1,526 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaTimes, FaPaperPlane, FaRobot, FaCommentDots } from 'react-icons/fa';
+import { FaTimes, FaPaperPlane, FaRobot, FaCommentDots, FaRedo, FaFileAlt, FaEnvelope, FaCopy, FaCheck } from 'react-icons/fa';
 
-/* ─── Knowledge base ───────────────────────────────────── */
+const MAX_INPUT_LEN = 400;
+const COOLDOWN_MS = 2000;
+
+/* ─── Verified Local Knowledge Base (Local-First) ─────────────────────── */
 const KB = [
   {
-    keywords: ['who', 'name', 'about', 'yourself', 'introduce', 'likhith', 'kami'], weight: 2,
+    id: 'auramusic',
+    phrases: ['aura music', 'listen together', 'usb dac', 'lines of code', 'how many lines'],
+    keywords: ['auramusic', 'aura', 'music', 'dj', 'kotlin', 'compose', 'media3', 'exoplayer', 'apk', 'player', 'lyrics', 'loc', 'android', 'mobile'],
+    weight: 4,
     answers: [
-      "I'm Kami Likhith — a B.Tech AI & Data Science student at NBKRIST. I'm a Mobile App, AI & Full-Stack Developer building Android & multiplatform apps (like AuraMusic), web platforms with React and Next.js, RAG/LLM AI apps, and security software.",
-      "Hey! I'm Likhith — a Mobile App, AI & Full-Stack Developer building with Kotlin, Jetpack Compose, Python, LangChain, React, Next.js, Go, and Supabase.",
+      "AuraMusic (v3.5.0) is Likhith's flagship open-source music player across Android, Desktop & Android TV with 150+ downloads and 400K+ (4L+) tracked lines (402,475 total lines across 1,263 files; 392,192 source lines).\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP bilingual lyrics, Bit-Perfect USB DAC output, and Telugu localization.\nPortal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
     ],
     followUps: [
       { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Hackathons', q: 'Tell me about your hackathon achievements' }
-    ]
-  },
-  {
-    keywords: ['skill', 'tech', 'stack', 'language', 'know', 'frontend', 'backend', 'framework'], weight: 2,
-    answers: [
-      "My full stack:\n• Mobile & Multiplatform: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer, Android App Links\n• Languages: Kotlin, Python, Go, Java, C, C++, JavaScript, SQL\n• Web & Frontend: React, Next.js, Vite, Tailwind CSS, Framer Motion\n• Backend: Go WebSockets, Firebase, Supabase, Node.js\n• AI Tools: Ollama, LangChain, Sarvam AI, Cursor\n• Security: Metasploit, AES-256, Ethical Hacking",
-    ],
-    followUps: [
-      { label: 'Key Projects', q: 'What projects did you build?' },
-      { label: 'Cybersecurity', q: 'Tell me about your cybersecurity passion' }
-    ]
-  },
-  {
-    keywords: ['project', 'built', 'portfolio', 'made', 'app', 'codebase', 'develop'], weight: 2,
-    answers: [
-      "Key projects in my portfolio:\n• AuraMusic (v3.5.0, 150+ downloads) — Multiplatform Android, Desktop & TV music player with DJ decks, synced rooms & Telugu UI\n• SV Care Diagnostics — Clinical pathology & real-time lab platform (Next.js 14 + WhatsApp API)\n• CampusIQ — AI student analytics & success platform (Next.js 14 + scikit-learn)\n• StudentHub — campus collaboration PWA (Supabase + Sarvam AI)\n• Secure Vault — AES-256 folder encryption (Python)\n• Incog Talkk — WebRTC-powered anonymous chat\n• Hostel Portal — Firebase room allocation system",
-    ],
-    followUps: [
-      { label: 'AuraMusic App', q: 'Tell me about AuraMusic' },
       { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' },
-      { label: 'CampusIQ Analytics', q: 'Tell me about CampusIQ' }
-    ]
+      { label: 'All Projects', q: 'What projects did you build?' },
+    ],
   },
   {
-    keywords: ['auramusic', 'aura music', 'aura', 'music', 'dj', 'mobile', 'android', 'kotlin', 'compose', 'apk', 'player', 'lyrics', 'lines', 'loc', 'codebase'], weight: 3,
+    id: 'svcare',
+    phrases: ['sv care', 'blood test', 'home sample', 'pathology lab'],
+    keywords: ['svcare', 'diagnostics', 'lab', 'laboratory', 'pathology', 'clinic', 'health'],
+    weight: 4,
     answers: [
-      "AuraMusic (v3.5.0) is my flagship open-source mobile & multiplatform music app with 150+ downloads and 400K+ (4L+) lines (402,475 tracked lines across 1,263 files; 392,192 source lines: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Built with Kotlin, Jetpack Compose, Compose Multiplatform, Media3/ExoPlayer, and a custom Go WebSocket backend.\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice control, and full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
+      "SV Care Health Diagnostics is a live production clinical lab platform for an ISO 9001:2015 diagnostic center in Srikalahasti. It includes a 100+ test catalogue, doorstep sample booking, WhatsApp prescription uploads, and bilingual English/Telugu UI.\nLive: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
     ],
     followUps: [
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' }
-    ]
+      { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
+      { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+    ],
   },
   {
-    keywords: ['svcare', 'sv care', 'diagnostics', 'lab', 'laboratory', 'pathology', 'blood test', 'health', 'clinic'], weight: 3,
+    id: 'campusiq',
+    phrases: ['campus iq', 'smart campus', 'student success', 'k means'],
+    keywords: ['campusiq', 'kpmg', 'learnova', 'analytics', 'kmeans', 'xai', 'shap'],
+    weight: 4,
     answers: [
-      "SV Care Health Diagnostics is a real-time production clinical laboratory platform engineered for an ISO 9001:2015 certified diagnostic center in Srikalahasti. It features a 100+ medical test catalogue, automated home sample collection booking, doctor prescription photo quoting via WhatsApp API, and bilingual English/Telugu accessibility.\nLive App: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
+      "CampusIQ is an AI student analytics & success platform built for the KPMG in India Hackathon by Team LEARNOVA (NBKRIST). It uses non-linear Student Success Scoring (S³), K-Means (k=4) clustering, SHAP explainability, and automated WhatsApp mentor alerts.\nLive: https://learnonva.vercel.app/\nRepo: https://github.com/likhith3035/smart-campus",
     ],
     followUps: [
-      { label: 'CampusIQ Analytics', q: 'Tell me about CampusIQ' },
-      { label: 'StudentHub PWA', q: 'Tell me about StudentHub' }
-    ]
+      { label: 'StudentHub', q: 'Tell me about StudentHub' },
+      { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
+    ],
   },
   {
-    keywords: ['campusiq', 'campus iq', 'smart campus', 'kpmg', 'learnova', 'analytics', 'student success', 'k-means', 'kmeans', 'xai'], weight: 3,
+    id: 'studenthub',
+    phrases: ['student hub', 'hackprix season 3'],
+    keywords: ['studenthub', 'hackprix', 'gensync'],
+    weight: 4,
     answers: [
-      "CampusIQ is an AI-powered student analytics and success platform engineered for the KPMG in India Hackathon by Team LEARNOVA (NBKRIST). It features non-linear Student Success Scoring (S³), unsupervised K-Means (k=4) behavioral clustering, Explainable AI (SHAP waterfall), and closed-loop WhatsApp interventions.\nLive Demo: https://learnonva.vercel.app/\nRepo: https://github.com/likhith3035/smart-campus",
+      "StudentHub is an all-in-one campus collaboration PWA with notes sharing, internship tracker, and Sarvam AI voice assistant — built in 36 hours at HackPrix Season 3 (National Finalist).\nLive: https://gensync-78.vercel.app/",
     ],
     followUps: [
-      { label: 'StudentHub PWA', q: 'Tell me about StudentHub' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' }
-    ]
+      { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
+      { label: 'Incog Talkk', q: 'Tell me about Incog Talkk' },
+    ],
   },
   {
-    keywords: ['studenthub', 'campus', 'hackprix', 'gensync', 'hackathon'], weight: 3,
+    id: 'securevault',
+    phrases: ['secure vault', 'folder encryption'],
+    keywords: ['vault', 'encrypt', 'encryption', 'aes', 'aes256', 'obfuscation'],
+    weight: 4,
     answers: [
-      "StudentHub is an all-in-one campus PWA for college students (notes sharing, internships tracker, project collaborations, and an AI assistant integrated with Sarvam AI). Built in 36 hours at HackPrix!\nLink: https://gensync-78.vercel.app/\nLinkedIn Post: https://www.linkedin.com/posts/likhith-kami_hackprix-hackprixseason3-gensync-ugcPost-7475955717812772864-xrhe/",
+      "Secure Vault is a desktop folder encryption suite using AES-256-CBC with randomized filename obfuscation and Gmail API OTP verification.\nRepo: https://github.com/likhith3035/secure-vault-folder-encryption",
     ],
     followUps: [
-      { label: 'SRM AP Hackathon', q: 'Tell me about the SRM AP hackathon' },
-      { label: 'Incog Talkk Chat', q: 'Tell me about Incog Talkk project' }
-    ]
-  },
-  {
-    keywords: ['schrodinger', 'schrödinger', 'cat', 'srmap', 'srm', 'university'], weight: 3,
-    answers: [
-      "We achieved 1st Place recognition at SRM AP University's 'Mission Schrödinger's Cat' hackathon! It was a great experience validating our GenSync platform.\nLinkedIn Post: https://www.linkedin.com/posts/likhith-kami_hackathon-firsthackathon-srmap-ugcPost-7444771007883776000-H4JA/",
+      { label: 'Cybersecurity', q: 'Tell me about your cybersecurity experience' },
+      { label: 'All Projects', q: 'What projects did you build?' },
     ],
-    followUps: [
-      { label: 'StudentHub PWA', q: 'Tell me about StudentHub' },
-      { label: 'Internship', q: 'Tell me about your experience' }
-    ]
   },
   {
-    keywords: ['secure', 'vault', 'encrypt', 'aes', 'folder'], weight: 3,
+    id: 'incogtalkk',
+    phrases: ['incog talkk', 'live talk'],
+    keywords: ['incog', 'talkk', 'incogtalkk', 'livetalk', 'webrtc', 'p2p', 'anonymous'],
+    weight: 4,
     answers: [
-      "Secure Vault encrypts entire directories using AES-256 with filename obfuscation. The Gmail API is leveraged to securely deliver verification keys with solid desktop-level directory security.\nRepo: https://github.com/likhith3035/secure-vault-folder-encryption",
-    ],
-    followUps: [
-      { label: 'Cybersecurity', q: 'Tell me about your cybersecurity passion' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' }
-    ]
-  },
-  {
-    keywords: ['incog', 'talkk', 'incogtalkk', 'livetalk', 'chat', 'webrtc', 'realtime', 'p2p'], weight: 3,
-    answers: [
-      "Incog Talkk is an anonymous real-time WebRTC P2P chat platform with a mobile-first UI. Built with vanilla HTML, CSS, and modern JS.\nLive Demo: https://incogtalkk.netlify.app/\nRepo: https://github.com/likhith3035/livetalkbylikki",
+      "Incog Talkk is an anonymous real-time WebRTC P2P chat platform with a lightweight mobile-first UI.\nLive: https://incogtalkk.netlify.app/\nRepo: https://github.com/likhith3035/livetalkbylikki",
     ],
     followUps: [
       { label: 'Hostel Portal', q: 'Tell me about Hostel Portal' },
-      { label: 'Contact Kami', q: 'How can I contact you?' }
-    ]
+      { label: 'All Projects', q: 'What projects did you build?' },
+    ],
   },
   {
-    keywords: ['hostel', 'portal', 'room', 'nbkr', 'allocation'], weight: 3,
+    id: 'hostelportal',
+    phrases: ['hostel portal', 'room allocation', 'nbkr hostel'],
+    keywords: ['hostel', 'mess', 'allocation'],
+    weight: 4,
     answers: [
-      "Hostel Portal manages room allocation, mess menus, and student services for NBKR. Built with React and Firebase for instant real-time data sync.\nLive Demo: https://nbkristhostelportal.netlify.app/\nRepo: https://github.com/likhith3035/hostel-portal-2",
+      "Hostel Portal is a Firebase-powered institutional management system for NBKR with real-time room allocation, mess menus, and student services.\nLive: https://nbkristhostelportal.netlify.app/\nRepo: https://github.com/likhith3035/hostel-portal-2",
     ],
     followUps: [
-      { label: 'Incog Talkk Chat', q: 'Tell me about Incog Talkk project' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' }
-    ]
+      { label: 'Incog Talkk', q: 'Tell me about Incog Talkk' },
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
   },
   {
-    keywords: ['education', 'college', 'study', 'degree', 'btech', 'nbkrist', 'school', 'cgpa', 'grades'], weight: 2,
+    id: 'hackathons',
+    phrases: ['hackathon achievements', 'hackathon wins', 'ieee cis', 'chatbot buildathon', 'srm ap', 'schrodinger'],
+    keywords: ['hackathon', 'hackathons', 'award', 'awards', 'prize', 'winner', 'finalist', 'accolade', 'accolades', 'achievement', 'achievements', 'techtatva', 'buildathon', 'ieee', 'srm', 'srmap'],
+    weight: 3,
     answers: [
-      "Education Details:\n• B.Tech in AI & Data Science — NBKRIST, Vidyanagar (2023–Present) · CGPA: 7.5 / 10\n• Intermediate MPC — Vamsi Junior College, Srikalahasti (2021–2023)\n• SSC — RPBS ZP High School, Srikalahasti (2020)\n\nI combine focused coursework with competitive hackathons and building practical applications.",
+      "Hackathon highlights:\n• 2nd Prize Winner — IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25, NBKRIST)\n• National Finalist — HackPrix Season 3 (36-hour sprint, StudentHub PWA)\n• Hackathon Recognition — Mission Schrödinger's Cat (SRM AP University, 1,200+ participants)",
     ],
     followUps: [
-      { label: 'Internship', q: 'Tell me about your experience' },
-      { label: 'Achievements', q: 'Tell me about your hackathon achievements' }
-    ]
-  },
-  {
-    keywords: ['experience', 'intern', 'job', 'supraja', 'internship', 'work'], weight: 3,
-    answers: [
-      "Worked as a Cybersecurity Intern at Supraja Technologies (June–July 2025). Conducted hands-on penetration testing with Metasploit, vulnerability assessments, and network security auditing.",
+      { label: 'StudentHub', q: 'Tell me about StudentHub' },
+      { label: 'Experience', q: 'Tell me about your experience' },
     ],
-    followUps: [
-      { label: 'Cybersecurity', q: 'Tell me about your cybersecurity passion' },
-      { label: 'Contact Info', q: 'How can I contact you?' }
-    ]
   },
   {
-    keywords: ['contact', 'email', 'phone', 'reach', 'hire', 'connect', 'message', 'address', 'whatsapp'], weight: 2,
+    id: 'experience',
+    phrases: ['work experience', 'cybersecurity intern', 'supraja technologies'],
+    keywords: ['experience', 'intern', 'internship', 'supraja', 'metasploit', 'pentest', 'penetration', 'cybersecurity', 'security'],
+    weight: 3,
     answers: [
-      "Direct Contact Channels:\n• Email: kamilikhith@gmail.com\n• Phone: +91 8885426155\n• LinkedIn: linkedin.com/in/likhith-kami\n\nYou can also transmit a direct message using the contact modal form on this website.",
-    ],
-    followUps: [
-      { label: 'LinkedIn Profile', q: 'Show me your linkedin' },
-      { label: 'Instagram', q: 'Show me your instagram' }
-    ]
-  },
-  {
-    keywords: ['github', 'code', 'repo', 'source', 'repositories'], weight: 2,
-    answers: [
-      "Check out my open repositories and code at:\ngithub.com/likhith3035",
-    ],
-    followUps: [
-      { label: 'Key Projects', q: 'What projects did you build?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' }
-    ]
-  },
-  {
-    keywords: ['social', 'instagram', 'linkedin', 'insta', 'twitter'], weight: 2,
-    answers: [
-      "Connect with me:\n• Instagram: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)\n• LinkedIn: https://linkedin.com/in/likhith-kami\n• GitHub: https://github.com/likhith3035\n• AuraMusic Portal: https://auramusic-web-psi.vercel.app/",
-    ],
-    followUps: [
-      { label: 'Contact Email', q: 'How can I contact you?' },
-      { label: 'Key Projects', q: 'What projects did you build?' }
-    ]
-  },
-  {
-    keywords: ['cyber', 'security', 'hack', 'metasploit', 'penetration', 'ethical', 'exploit'], weight: 3,
-    answers: [
-      "Cybersecurity is a core focus! I specialize in vulnerability scanning and penetration testing with Metasploit, folder cryptographic protection (AES-256), and completed an on-site internship at Supraja Technologies.",
+      "Cybersecurity Intern at Supraja Technologies (June–July 2025): worked on hands-on penetration testing with Metasploit, vulnerability assessments, and network security auditing. Also built Secure Vault (AES-256-CBC desktop encryption).",
     ],
     followUps: [
       { label: 'Secure Vault', q: 'Tell me about Secure Vault' },
-      { label: 'Internship', q: 'Tell me about your internship' }
-    ]
+      { label: 'Resume', q: 'Show me your resume' },
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
   },
   {
-    keywords: ['ai', 'artificial', 'intelligence', 'llm', 'sarvam', 'rag', 'ollama', 'cursor', 'antigravity'], weight: 2,
+    id: 'resume',
+    phrases: ['view resume', 'download resume', 'show cv'],
+    keywords: ['resume', 'cv', 'biodata'],
+    weight: 4,
     answers: [
-      "I work with modern AI tools: integrating voice models with Sarvam AI, experimenting with local models via Ollama, and building retrieval-augmented pipelines with LangChain.",
+      "You can view or download Kami Likhith's latest resume using the button below (or directly at https://devlikhith.vercel.app/resume.pdf).",
+    ],
+    actions: [{ type: 'resume', label: 'View Resume' }],
+    followUps: [
+      { label: 'Experience', q: 'Tell me about your experience' },
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
+  },
+  {
+    id: 'projects',
+    phrases: ['what projects', 'featured projects', 'your work', 'key projects'],
+    keywords: ['project', 'projects', 'portfolio', 'built'],
+    weight: 2,
+    answers: [
+      "Featured projects:\n• AuraMusic v3.5.0 — Android, Desktop & TV music player (150+ downloads)\n• SV Care Diagnostics — ISO 9001:2015 clinical lab platform\n• CampusIQ — AI student analytics (KPMG Hackathon)\n• StudentHub — Campus PWA + Sarvam AI (HackPrix Finalist)\n• Secure Vault — AES-256 folder encryption\n• Incog Talkk — WebRTC P2P chat\n• Hostel Portal — Firebase room management",
     ],
     followUps: [
-      { label: 'Engineering Tools', q: 'What tools and AI workflows do you use?' },
-      { label: 'Key Projects', q: 'Tell me about your key projects' }
-    ]
+      { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+      { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
+      { label: 'SV Care', q: 'Tell me about SV Care Diagnostics' },
+    ],
   },
   {
-    keywords: ['engineering', 'philosophy', 'workflow', 'approach'], weight: 2,
+    id: 'skills',
+    phrases: ['tech stack', 'programming languages', 'what skills'],
+    keywords: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'framework', 'frameworks', 'frontend', 'backend', 'tools'],
+    weight: 3,
     answers: [
-      "My approach centers on rapid prototyping and practical execution: building responsive frontends, integrating reliable APIs and database services, and writing clean, maintainable code.",
+      "Tech stack:\n• Mobile: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer\n• Web: React, Next.js, Vite, Tailwind CSS, Framer Motion, PWA\n• Backend: Go, WebSockets, Firebase, Supabase, Node.js\n• AI / ML: Python, LangChain, RAG, Sarvam AI, scikit-learn, Ollama\n• Security: Metasploit, AES-256, Ethical Hacking",
     ],
     followUps: [
-      { label: 'AI Tools', q: 'Which AI tools do you use?' },
-      { label: 'Key Projects', q: 'What projects did you build?' }
-    ]
+      { label: 'Projects', q: 'What projects did you build?' },
+      { label: 'AI Tools', q: 'What AI tools do you use?' },
+    ],
   },
   {
-    keywords: ['location', 'live', 'resident', 'srikalahasti', 'andhra', 'india'], weight: 2,
+    id: 'ai',
+    phrases: ['ai tools', 'machine learning', 'rag pipeline', 'local llm'],
+    keywords: ['ai', 'llm', 'llms', 'langchain', 'rag', 'ollama', 'sarvam', 'llama', 'ml'],
+    weight: 2,
     answers: [
-      "I am based in Srikalahasti, Andhra Pradesh, India (IST / UTC +05:30).",
+      "Likhith builds applied AI tools using Python, LangChain, RAG pipelines, Sarvam AI voice APIs, scikit-learn (K-Means & SHAP in CampusIQ), and local LLMs via Ollama/Llama.",
     ],
     followUps: [
-      { label: 'Contact Email', q: 'How can I contact you?' },
-      { label: 'College Info', q: 'Where do you study?' }
-    ]
+      { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
+      { label: 'StudentHub', q: 'Tell me about StudentHub' },
+    ],
   },
   {
-    keywords: ['freelance', 'available', 'contract', 'remote', 'hire me'], weight: 2,
+    id: 'education',
+    phrases: ['where do you study', 'your college', 'your degree'],
+    keywords: ['education', 'college', 'study', 'degree', 'btech', 'nbkrist', 'school', 'cgpa', 'grades', 'university', 'batch'],
+    weight: 3,
     answers: [
-      "Yes! I am open to full-stack engineering, cybersecurity auditing, and AI/RAG integrations on a freelance, contract, or internship basis. Reach out at kamilikhith@gmail.com.",
+      "Education:\n• B.Tech in AI & Data Science — NBKRIST, Vidyanagar (2023–2027) · CGPA: 7.5 / 10\n• Intermediate MPC — Vamsi Junior College, Srikalahasti (2021–2023)\n• SSC — RPBS ZP High School, Srikalahasti (2020)",
     ],
     followUps: [
-      { label: 'Send Email', q: 'How can I contact you?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' }
-    ]
+      { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
+      { label: 'Experience', q: 'Tell me about your experience' },
+    ],
   },
   {
-    keywords: ['coffee', 'support', 'sponsor', 'donate', 'buy'], weight: 2,
+    id: 'contact',
+    phrases: ['contact you', 'get in touch', 'reach out', 'hire you', 'available for hire'],
+    keywords: ['contact', 'email', 'phone', 'reach', 'hire', 'freelance', 'available', 'internship', 'whatsapp', 'message'],
+    weight: 3,
     answers: [
-      "Thank you! You can support my work by starring my repositories on GitHub or reaching out to collaborate.",
+      "Reach Kami Likhith directly:\n• Email: kamilikhith@gmail.com\n• Phone: +91 8885426155\n• LinkedIn: https://linkedin.com/in/likhith-kami\n\nOpen to mobile/full-stack internships, freelance projects, and engineering roles.",
+    ],
+    actions: [
+      { type: 'contact', label: 'Send Message' },
+      { type: 'copy-email', label: 'Copy Email' },
     ],
     followUps: [
-      { label: 'GitHub Profile', q: 'Show me your github' },
-      { label: 'Reach Out', q: 'How can I contact you?' }
-    ]
+      { label: 'View Resume', q: 'Show me your resume' },
+      { label: 'Socials', q: 'Show me your social links' },
+    ],
   },
   {
-    keywords: ['hello', 'hi', 'hey', 'hola', 'sup', 'yo', 'greetings'], weight: 1,
+    id: 'socials',
+    phrases: ['social links', 'your github', 'your linkedin', 'your instagram'],
+    keywords: ['github', 'linkedin', 'instagram', 'insta', 'social', 'socials', 'repo', 'repositories'],
+    weight: 3,
     answers: [
-      "Hello! I am Likhith's portfolio copilot. Ask me about his projects, technical stack, experience, or contact information.",
-      "Hi there! I can share details regarding Likhith's skills, hackathons (HackPrix/SRM AP), and projects. What would you like to explore?",
+      "Connect with Kami Likhith:\n• GitHub: https://github.com/likhith3035\n• LinkedIn: https://linkedin.com/in/likhith-kami\n• Instagram: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)",
+    ],
+    followUps: [
+      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Projects', q: 'What projects did you build?' },
+    ],
+  },
+  {
+    id: 'about',
+    phrases: ['who is likhith', 'who is kami', 'about yourself', 'introduce yourself', 'who are you'],
+    keywords: ['about', 'likhith', 'kami', 'kamilikhith', 'introduce', 'bio'],
+    weight: 2,
+    answers: [
+      "Kami Likhith (K. Likhith) is a Mobile App, AI & Full-Stack Developer pursuing B.Tech in AI & Data Science at NBKRIST (2023–2027). Creator of AuraMusic (v3.5.0), SV Care Diagnostics, and CampusIQ — building with Kotlin, Jetpack Compose, Python, React, Next.js, and Go.",
     ],
     followUps: [
       { label: 'Projects', q: 'What projects did you build?' },
       { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Contact', q: 'How can I contact you?' }
-    ]
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
   },
   {
-    keywords: ['thank', 'thanks', 'bye', 'awesome', 'cool', 'great', 'good'], weight: 1,
+    id: 'location',
+    phrases: ['where are you from', 'where do you live', 'based in'],
+    keywords: ['location', 'city', 'state', 'srikalahasti', 'andhra', 'india', 'timezone'],
+    weight: 3,
     answers: [
-      "Glad I could help! Feel free to connect with Likhith directly.",
-      "You're welcome! Let me know if you have any questions about Likhith's projects or experience.",
+      "Kami Likhith is based in Srikalahasti, Andhra Pradesh, India (IST / UTC+05:30).",
     ],
     followUps: [
-      { label: 'Contact Likhith', q: 'How can I contact you?' },
-      { label: 'View Projects', q: 'What projects did you build?' }
-    ]
+      { label: 'Education', q: 'Where do you study?' },
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
   },
   {
-    keywords: ['age', 'old', 'birthday', 'born'], weight: 2,
+    id: 'greeting',
+    phrases: ['good morning', 'good afternoon', 'good evening'],
+    keywords: ['hello', 'hi', 'hey', 'hola', 'namaste', 'yo', 'greetings'],
+    weight: 1,
+    exactOnly: true,
     answers: [
-      "I am currently in my university junior year (2023–2027 batch), focusing on AI, Data Science, and Cybersecurity.",
+      "Hey! I'm Likhith's portfolio assistant. Ask me about AuraMusic, his projects, tech stack, hackathons, resume, or how to contact him.",
     ],
     followUps: [
-      { label: 'College Info', q: 'Where do you study?' },
-      { label: 'Hackathons', q: 'Tell me about your hackathon achievements' }
-    ]
-  },
-  {
-    keywords: ['bot', 'ai', 'assistant', 'system', 'who are you', 'developer'], weight: 2,
-    answers: [
-      "I am Kami Likhith's portfolio assistant. I can answer questions about his projects, skills, education, and hackathons.",
-    ],
-    followUps: [
+      { label: 'Projects', q: 'What projects did you build?' },
       { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Key Projects', q: 'What projects did you build?' }
-    ]
+      { label: 'Contact', q: 'How can I contact you?' },
+    ],
+  },
+  {
+    id: 'thanks',
+    phrases: ['thank you', 'see you'],
+    keywords: ['thanks', 'thank', 'bye', 'awesome', 'cool', 'great'],
+    weight: 1,
+    exactOnly: true,
+    answers: [
+      "Glad I could help! Feel free to reach out to Likhith anytime.",
+    ],
+    followUps: [
+      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'View Resume', q: 'Show me your resume' },
+    ],
   },
 ];
 
-function getBotReply(input) {
-  const lower = input.toLowerCase().trim();
-  if (!lower) return { text: "Ask me anything regarding Likhith's technical work and projects.", followUps: [] };
-  
-  let best = null, bestScore = 0;
+const DEFAULT_FOLLOWUPS = [
+  { label: 'Projects', q: 'What projects did you build?' },
+  { label: 'Tech Stack', q: 'What is your tech stack?' },
+  { label: 'Contact', q: 'How can I contact you?' },
+];
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchLocalKB(input) {
+  const clean = input.toLowerCase().replace(/[^\w\s-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return { entry: null, score: 0 };
+
+  const tokens = clean.split(' ');
+  let best = null;
+  let bestScore = 0;
+
   for (const entry of KB) {
-    const score = entry.keywords.filter(kw => lower.includes(kw)).length * (entry.weight || 1);
+    let score = 0;
+
+    if (entry.phrases) {
+      for (const phrase of entry.phrases) {
+        if (clean.includes(phrase)) score += (entry.weight || 2) * 2;
+      }
+    }
+
+    for (const kw of entry.keywords) {
+      if (entry.exactOnly) {
+        if (tokens.includes(kw)) score += entry.weight || 1;
+      } else {
+        const re = new RegExp(`\\b${escapeRegex(kw)}\\b`, 'i');
+        if (re.test(clean)) score += entry.weight || 2;
+      }
+    }
+
     if (score > bestScore) {
       bestScore = score;
       best = entry;
     }
   }
-  
-  if (best && bestScore > 0) {
-    const ans = best.answers;
-    return {
-      text: ans[Math.floor(Math.random() * ans.length)],
-      followUps: best.followUps || []
-    };
-  }
-  
-  const words = lower.split(/\s+/).filter(w => w.length > 3);
-  for (const entry of KB) {
-    if (entry.weight < 2) continue;
-    for (const kw of entry.keywords) {
-      if (kw.length > 3 && words.some(w => kw.includes(w) || w.includes(kw))) {
-        const ans = entry.answers;
-        return {
-          text: ans[Math.floor(Math.random() * ans.length)],
-          followUps: entry.followUps || []
-        };
-      }
-    }
-  }
-  
-  const fallbacks = [
-    "Feel free to ask about Likhith's projects, technical stack, AI tools, or cybersecurity background.",
-    "I have in-depth knowledge regarding CampusIQ, StudentHub, SV Care Diagnostics, Secure Vault, and hackathon milestones. Which would you like to explore?",
-    "Ask me about projects, credentials, or how to get in touch directly.",
-  ];
-  
+
+  return { entry: best, score: bestScore };
+}
+
+function formatEntryReply(entry) {
   return {
-    text: fallbacks[Math.floor(Math.random() * fallbacks.length)],
-    followUps: [
-      { label: 'Projects', q: 'What projects did you build?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Contact', q: 'How can I contact you?' }
-    ]
+    text: entry.answers[0],
+    followUps: entry.followUps || DEFAULT_FOLLOWUPS,
+    actions: entry.actions || [],
+    source: 'instant',
   };
 }
 
+function getFallbackReply() {
+  return {
+    text: "I can help with Kami Likhith's projects (AuraMusic, CampusIQ, SV Care, StudentHub, Secure Vault), tech stack, hackathons, experience, resume, or contact details.",
+    followUps: DEFAULT_FOLLOWUPS,
+    actions: [],
+    source: 'instant',
+  };
+}
+
+// Safe renderer: converts https:// URLs into links and trims trailing punctuation.
 function formatText(text) {
-  const urlRe = /(https?:\/\/[^\s]+)|(github\.com\/\S+)|(linkedin\.com\/\S+)/g;
-  return text.split(urlRe).map((part, i) => {
-    if (!part) return null;
-    if (urlRe.test(part)) {
-      urlRe.lastIndex = 0;
-      const href = part.startsWith('http') ? part : `https://${part}`;
-      return <a key={i} href={href} target="_blank" rel="noopener noreferrer" className="text-[#E67E22] underline font-bold break-all">{part}</a>;
+  const urlRe = /(https:\/\/[^\s]+)/g;
+  const parts = text.split(urlRe);
+  return parts.map((part, i) => {
+    if (part.startsWith('https://')) {
+      const cleaned = part.replace(/[.,);:!?]+$/, '');
+      const trailing = part.slice(cleaned.length);
+      return (
+        <span key={i}>
+          <a
+            href={cleaned}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#E67E22] underline font-semibold break-all hover:text-[#d35400]"
+          >
+            {cleaned}
+          </a>
+          {trailing}
+        </span>
+      );
     }
-    urlRe.lastIndex = 0;
     return <span key={i}>{part}</span>;
   });
 }
 
+const INITIAL_MESSAGES = [
+  {
+    from: 'bot',
+    text: "Hey! I'm Kami Likhith's portfolio assistant. Ask me about AuraMusic, his projects, tech stack, hackathons, or contact info.",
+    followUps: [
+      { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+      { label: 'Projects', q: 'What projects did you build?' },
+      { label: 'Tech Stack', q: 'What is your tech stack?' },
+      { label: 'Resume', q: 'Show me your resume' },
+    ],
+    actions: [],
+    source: 'instant',
+  },
+];
+
 export default function ChatBot() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      from: 'bot',
-      text: "Hello! I am Kami Likhith's portfolio copilot. Ask me about his projects, skills, hackathon wins, or how to get in touch.",
-      followUps: [
-        { label: 'Projects', q: 'What projects did you build?' },
-        { label: 'Tech Stack', q: 'What is your tech stack?' },
-        { label: 'Experience', q: 'Tell me about your experience' }
-      ]
-    },
-  ]);
+  const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  const [unread, setUnread] = useState(0);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [cooldownUntil, setCooldownUntil] = useState(0);
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
     window.__openChatBot = () => setOpen(true);
-    return () => { delete window.__openChatBot; };
+    return () => {
+      delete window.__openChatBot;
+    };
   }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, typing]);
 
-  /* Focus input when opened */
   useEffect(() => {
-    if (open) {
-      setUnread(0);
-      setTimeout(() => inputRef.current?.focus(), 200);
-    }
+    if (!open) return;
+    setTimeout(() => inputRef.current?.focus(), 180);
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, [open]);
 
-  const send = (override) => {
-    const text = (override || input).trim();
-    if (!text) return;
-    
-    // Append user message
-    setMessages(p => [...p, { from: 'user', text }]);
+  const handleAction = (type) => {
+    if (type === 'resume') {
+      window.__openResumeModal?.();
+      setOpen(false);
+    } else if (type === 'contact') {
+      window.__openContactModal?.();
+      setOpen(false);
+    } else if (type === 'copy-email') {
+      navigator.clipboard?.writeText('kamilikhith@gmail.com');
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    }
+  };
+
+  const resetChat = () => {
+    setMessages(INITIAL_MESSAGES);
+    setInput('');
+    setTyping(false);
+  };
+
+  const send = async (override, { fromChip = false } = {}) => {
+    const text = (override ?? input).trim().slice(0, MAX_INPUT_LEN);
+    if (!text || typing) return;
+    if (!fromChip && Date.now() < cooldownUntil) return;
+
+    const userMsg = { from: 'user', text };
+    const nextHistory = [...messages, userMsg]
+      .slice(-6)
+      .map((m) => ({
+        role: m.from === 'bot' ? 'assistant' : 'user',
+        content: m.text,
+      }));
+
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setTyping(true);
-    
-    setTimeout(() => {
-      const reply = getBotReply(text);
-      setMessages(p => [...p, { from: 'bot', text: reply.text, followUps: reply.followUps }]);
+
+    // 1. Local-first: chip clicks and strong single-intent matches answer instantly with 0 API calls.
+    const { entry, score } = matchLocalKB(text);
+    const isShortSimple = text.split(/\s+/).length <= 8;
+    if (entry && (fromChip || (score >= 3 && isShortSimple) || entry.exactOnly)) {
+      setTimeout(() => {
+        setMessages((prev) => [...prev, { from: 'bot', ...formatEntryReply(entry) }]);
+        setTyping(false);
+      }, 220);
+      return;
+    }
+
+    // 2. Free-form / nuanced questions -> serverless Groq -> Gemini failover with rate limiting.
+    setCooldownUntil(Date.now() + COOLDOWN_MS);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          history: nextHistory.slice(0, -1),
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.reply) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            from: 'bot',
+            text: data.reply,
+            followUps: entry?.followUps || DEFAULT_FOLLOWUPS,
+            actions: entry?.actions || [],
+            source: data.provider === 'guardrail' ? 'instant' : 'ai',
+          },
+        ]);
+        setTyping(false);
+        return;
+      }
+
+      // 3. Rate-limited (429) or APIs down (503) -> fall back to local matcher smoothly.
+      const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      const notice =
+        res.status === 429
+          ? `${data?.error || 'Rate limit reached.'}\n\n${fallbackMsg.text}`
+          : fallbackMsg.text;
+      setMessages((prev) => [
+        ...prev,
+        { from: 'bot', ...fallbackMsg, text: notice, source: 'instant' },
+      ]);
+    } catch {
+      const fallbackMsg = entry ? formatEntryReply(entry) : getFallbackReply();
+      setMessages((prev) => [...prev, { from: 'bot', ...fallbackMsg }]);
+    } finally {
       setTyping(false);
-      if (!open) setUnread(n => n + 1);
-    }, 650);
+    }
   };
+
+  const canSend = input.trim().length > 0 && !typing;
 
   return (
     <>
       {/* ── Trigger button ── */}
       <motion.button
-        onClick={() => setOpen(v => !v)}
+        onClick={() => setOpen((v) => !v)}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[90] w-14 h-14 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center text-xl transition-colors duration-200"
-        aria-label={open ? 'Close chat' : 'Open chat'}
+        className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[90] w-14 h-14 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center text-xl transition-colors duration-200 cursor-pointer"
+        aria-label={open ? 'Close portfolio assistant' : 'Open portfolio assistant'}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
@@ -410,35 +533,22 @@ export default function ChatBot() {
             {open ? <FaTimes size={17} /> : <FaCommentDots size={17} />}
           </motion.span>
         </AnimatePresence>
-
-        {/* Unread badge */}
-        <AnimatePresence>
-          {!open && unread > 0 && (
-            <motion.span
-              initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-              className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#E67E22] text-white text-[10px] font-black flex items-center justify-center"
-            >
-              {unread}
-            </motion.span>
-          )}
-        </AnimatePresence>
       </motion.button>
 
       {/* ── Chat window ── */}
       <AnimatePresence>
         {open && (
           <motion.div
+            role="dialog"
+            aria-label="Portfolio Assistant Chat"
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
             className="fixed z-[89] bg-white/95 dark:bg-[#0e0e12]/92 backdrop-blur-2xl border border-zinc-200/80 dark:border-white/10 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_24px_64px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden transition-colors duration-300
-              /* mobile: full width strip above FAB */
-              bottom-24 left-3 right-3
-              /* sm+: fixed right panel */
+              bottom-36 left-3 right-3
               sm:bottom-24 sm:right-5 sm:left-auto sm:w-[380px]
-              /* height */
-              max-h-[70vh] sm:max-h-[520px]"
+              max-h-[65vh] sm:max-h-[520px]"
           >
             {/* Header */}
             <div className="flex items-center gap-3 px-4 py-3.5 bg-zinc-900/95 dark:bg-white/[0.03] border-b border-zinc-800 dark:border-white/10 flex-shrink-0 backdrop-blur-md">
@@ -446,15 +556,24 @@ export default function ChatBot() {
                 <FaRobot className="text-[#E67E22]" size={15} />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-extrabold text-white text-sm leading-tight">AI Assistant</h4>
+                <h4 className="font-extrabold text-white text-sm leading-tight">Portfolio Assistant</h4>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse" />
-                  <p className="text-[10px] text-zinc-400 font-semibold">Online · Guided Technical Assistant</p>
+                  <p className="text-[10px] text-zinc-400 font-semibold">Instant + AI Hybrid · Guardrailed</p>
                 </div>
               </div>
               <button
+                onClick={resetChat}
+                aria-label="Reset chat"
+                title="Reset chat"
+                className="w-7 h-7 rounded-full bg-zinc-800 dark:bg-white/10 hover:bg-zinc-700 dark:hover:bg-white/20 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 flex-shrink-0 cursor-pointer"
+              >
+                <FaRedo size={10} />
+              </button>
+              <button
                 onClick={() => setOpen(false)}
-                className="w-7 h-7 rounded-full bg-zinc-800 dark:bg-white/10 hover:bg-zinc-700 dark:hover:bg-white/20 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 flex-shrink-0"
+                aria-label="Close chat"
+                className="w-7 h-7 rounded-full bg-zinc-800 dark:bg-white/10 hover:bg-zinc-700 dark:hover:bg-white/20 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 flex-shrink-0 cursor-pointer"
               >
                 <FaTimes size={11} />
               </button>
@@ -485,21 +604,45 @@ export default function ChatBot() {
                         }`}
                       >
                         {msg.from === 'bot' ? formatText(msg.text) : msg.text}
+                        {msg.from === 'bot' && msg.source === 'ai' && (
+                          <span className="block mt-1.5 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
+                            AI reply
+                          </span>
+                        )}
                       </div>
                     </motion.div>
 
-                    {/* Follow-up suggestion chips rendered inside the message stream */}
+                    {/* Quick actions (Resume / Contact / Copy Email) */}
+                    {msg.from === 'bot' && msg.actions?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pl-8">
+                        {msg.actions.map((action, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleAction(action.type)}
+                            className="inline-flex items-center gap-1.5 bg-[#E67E22]/10 hover:bg-[#E67E22]/20 text-[#E67E22] text-[11px] font-bold px-3 py-1.5 rounded-full border border-[#E67E22]/25 transition-all cursor-pointer"
+                          >
+                            {action.type === 'resume' && <FaFileAlt size={10} />}
+                            {action.type === 'contact' && <FaEnvelope size={10} />}
+                            {action.type === 'copy-email' &&
+                              (copiedEmail ? <FaCheck size={10} /> : <FaCopy size={10} />)}
+                            {action.type === 'copy-email' && copiedEmail ? 'Copied!' : action.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Follow-up suggestion chips */}
                     {isLastBot && msg.followUps && msg.followUps.length > 0 && (
                       <motion.div
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 }}
+                        transition={{ delay: 0.12 }}
                         className="flex flex-wrap gap-1.5 pl-8 justify-start"
                       >
                         {msg.followUps.map((chip, idx) => (
                           <button
                             key={idx}
-                            onClick={() => send(chip.q)}
+                            onClick={() => send(chip.q, { fromChip: true })}
                             className="bg-white dark:bg-[#18181c] hover:bg-zinc-50 dark:hover:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 text-[11px] font-bold px-3 py-1.5 rounded-full border border-zinc-200/80 dark:border-white/10 shadow-sm transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
                           >
                             {chip.label}
@@ -517,7 +660,7 @@ export default function ChatBot() {
                     <FaRobot size={9} className="text-[#E67E22]" />
                   </div>
                   <div className="bg-white dark:bg-[#18181c] border border-zinc-200/60 dark:border-white/5 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5 shadow-sm">
-                    {[0, 150, 300].map(delay => (
+                    {[0, 150, 300].map((delay) => (
                       <span
                         key={delay}
                         className="w-1.5 h-1.5 rounded-full bg-zinc-400 dark:bg-zinc-500 animate-bounce"
@@ -536,16 +679,29 @@ export default function ChatBot() {
                 ref={inputRef}
                 type="text"
                 value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
-                placeholder="Ask anything..."
+                maxLength={MAX_INPUT_LEN}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                placeholder="Ask about projects, skills..."
+                aria-label="Message portfolio assistant"
                 className="flex-1 bg-zinc-100 dark:bg-white/[0.05] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 rounded-full px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[#E67E22]/30 transition-all border border-transparent dark:border-white/5"
               />
               <motion.button
                 onClick={() => send()}
-                whileHover={{ scale: 1.07 }}
-                whileTap={{ scale: 0.93 }}
-                className="w-10 h-10 rounded-full bg-[#E67E22] text-white flex items-center justify-center flex-shrink-0 shadow-[0_4px_16px_rgba(230,126,34,0.35)] hover:bg-[#d35400] transition-all cursor-pointer"
+                disabled={!canSend}
+                aria-label="Send message"
+                whileHover={canSend ? { scale: 1.07 } : undefined}
+                whileTap={canSend ? { scale: 0.93 } : undefined}
+                className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
+                  canSend
+                    ? 'bg-[#E67E22] text-white shadow-[0_4px_16px_rgba(230,126,34,0.35)] hover:bg-[#d35400] cursor-pointer'
+                    : 'bg-zinc-200 dark:bg-white/10 text-zinc-400 cursor-not-allowed'
+                }`}
               >
                 <FaPaperPlane size={12} />
               </motion.button>
