@@ -151,6 +151,106 @@ class SoundManager {
     }
   }
 
+  // Realistic procedural paper page-flip / flashcard slide sound
+  paperFlip(direction = 1) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const duration = 0.24;
+      const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Textured paper friction noise with tiny fiber crackles
+      let prev = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        prev = 0.62 * prev + 0.38 * white;
+        const crackle = Math.random() > 0.992 ? (Math.random() * 2 - 1) * 1.4 : 0;
+        data[i] = (prev * 0.9 + white * 0.35 + crackle) * 0.7;
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const highpass = this.ctx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(850, now);
+
+      const bandpass = this.ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.Q.setValueAtTime(1.8, now);
+      if (direction >= 0) {
+        bandpass.frequency.setValueAtTime(1900, now);
+        bandpass.frequency.exponentialRampToValueAtTime(4600, now + 0.08);
+        bandpass.frequency.exponentialRampToValueAtTime(1500, now + duration);
+      } else {
+        bandpass.frequency.setValueAtTime(3400, now);
+        bandpass.frequency.exponentialRampToValueAtTime(1700, now + 0.11);
+        bandpass.frequency.exponentialRampToValueAtTime(2800, now + duration);
+      }
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      // Finger lift transient
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.08);
+      // Soft page slide + settle
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.13);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      source.connect(highpass);
+      highpass.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      source.start(now);
+      source.stop(now + duration + 0.02);
+    } catch {
+      // Audio playback may fail if blocked by browser autoplay policy
+    }
+  }
+
+  // Subtle Polaroid / card tap sound
+  paperTap() {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const duration = 0.09;
+      const bufferSize = Math.floor(this.ctx.sampleRate * duration);
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+      }
+
+      const source = this.ctx.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400, now);
+      filter.Q.setValueAtTime(2.2, now);
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      source.start(now);
+      source.stop(now + duration + 0.01);
+    } catch {
+      // Ignore autoplay errors
+    }
+  }
+
   // Silenced no-ops for all other sound calls
   click() {}
   pop() {}

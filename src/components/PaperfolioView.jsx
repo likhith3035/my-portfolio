@@ -8,6 +8,8 @@ import {
   FaDownload,
   FaEnvelope,
   FaLayerGroup,
+  FaVolumeUp,
+  FaVolumeMute,
 } from 'react-icons/fa';
 import { PROJECTS } from '../data/projects';
 import { ACHIEVEMENTS, SUPRAJA_CREDENTIAL } from '../data/experience';
@@ -69,6 +71,17 @@ function Paperclip() {
   );
 }
 
+/* Subtle Washi / Masking Tape Strip */
+function WashiTape({ className = '', color = 'rgba(255, 248, 220, 0.78)' }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{ backgroundColor: color }}
+      className={`pointer-events-none block h-4 w-14 shadow-[0_1px_3px_rgba(0,0,0,0.16)] border-x border-dashed border-black/15 backdrop-blur-[1px] ${className}`}
+    />
+  );
+}
+
 /* Tilted Polaroid screenshot stack inside Project cards */
 function PolaroidStack({ project }) {
   const images = useMemo(() => {
@@ -91,11 +104,11 @@ function PolaroidStack({ project }) {
 
   const current = images[idx % images.length];
   const prev = () => {
-    sound.click();
+    sound.paperTap();
     setIdx((i) => (i - 1 + images.length) % images.length);
   };
   const next = () => {
-    sound.click();
+    sound.paperTap();
     setIdx((i) => (i + 1) % images.length);
   };
 
@@ -188,6 +201,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [direction, setDirection] = useState(1);
+  const [soundOn, setSoundOn] = useState(sound.enabled);
   const total = cards.length;
   const activeCard = cards[currentIdx];
 
@@ -195,12 +209,27 @@ export default function PaperfolioView({ onSwitchToModern }) {
     (next) => {
       const clamped = Math.max(0, Math.min(total - 1, next));
       if (clamped === currentIdx) return;
-      sound.click();
-      setDirection(clamped > currentIdx ? 1 : -1);
+      const dir = clamped > currentIdx ? 1 : -1;
+      sound.paperFlip(dir);
+      setDirection(dir);
       setCurrentIdx(clamped);
     },
     [currentIdx, total]
   );
+
+  const toggleSound = () => {
+    const nextState = sound.toggle();
+    setSoundOn(nextState);
+    if (nextState) sound.paperFlip(1);
+  };
+
+  const handleCardDragEnd = (_, info) => {
+    if (info.offset.x < -75 || info.velocity.x < -420) {
+      goTo(currentIdx + 1);
+    } else if (info.offset.x > 75 || info.velocity.x > 420) {
+      goTo(currentIdx - 1);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -296,29 +325,44 @@ export default function PaperfolioView({ onSwitchToModern }) {
         {/* Silver Paperclip */}
         <Paperclip />
 
-        {/* Active Flippable Index Card */}
+        {/* Active Flippable Index Card (Drag left/right to flip!) */}
         <AnimatePresence mode="wait" initial={false}>
           <motion.section
             key={activeCard.id}
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.14}
+            onDragEnd={handleCardDragEnd}
             initial={{
               opacity: 0,
-              x: direction >= 0 ? 70 : -70,
-              rotate: direction >= 0 ? 2.5 : -2.5,
+              x: direction >= 0 ? 78 : -78,
+              rotate: direction >= 0 ? 2.8 : -2.8,
             }}
             animate={{ opacity: 1, x: 0, rotate: 0 }}
             exit={{
               opacity: 0,
-              x: direction >= 0 ? -90 : 90,
-              rotate: direction >= 0 ? -4 : 4,
+              x: direction >= 0 ? -98 : 98,
+              rotate: direction >= 0 ? -4.5 : 4.5,
             }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 rounded-[4px] min-h-[500px] sm:min-h-[520px] p-6 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45)] border border-black/10 flex flex-col justify-between overflow-hidden"
+            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 rounded-[4px] min-h-[500px] sm:min-h-[520px] p-6 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
             style={{
               backgroundColor: activeCard.bg,
               backgroundImage: `repeating-linear-gradient(to bottom, transparent, transparent 29px, ${activeCard.lineColor} 30px)`,
               backgroundPosition: '0 46px',
             }}
           >
+            {/* Subtle real paper fiber grain overlay */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06] mix-blend-multiply z-0"
+            >
+              <filter id="paperGrain">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+                <feColorMatrix type="saturate" values="0" />
+              </filter>
+              <rect width="100%" height="100%" filter="url(#paperGrain)" />
+            </svg>
             {/* Card Top Bar */}
             <div className="flex items-center justify-between gap-3 flex-wrap mb-6">
               <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#1b2232]/70 font-bold">
@@ -432,9 +476,10 @@ export default function PaperfolioView({ onSwitchToModern }) {
                   ].map((note) => (
                     <div
                       key={note.num}
-                      className={`bg-[#fffdf5] rounded-[3px] shadow-[0_8px_18px_rgba(0,0,0,0.14)] border border-black/10 overflow-hidden ${note.rot} hover:rotate-0 transition-transform`}
+                      className={`relative bg-[#fffdf5] rounded-[3px] shadow-[0_8px_18px_rgba(0,0,0,0.14)] border border-black/10 ${note.rot} hover:rotate-0 transition-transform`}
                     >
-                      <div className="bg-[#1b2232] text-[#fce17a] px-3 py-1 font-mono text-[10px] font-bold tracking-wider">
+                      <WashiTape className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 z-10" />
+                      <div className="bg-[#1b2232] text-[#fce17a] px-3 py-1 font-mono text-[10px] font-bold tracking-wider rounded-t-[2px]">
                         {note.num}
                       </div>
                       <p className="p-4 text-xs sm:text-sm font-medium text-[#1b2232] leading-relaxed">
@@ -492,6 +537,10 @@ export default function PaperfolioView({ onSwitchToModern }) {
                     >
                       {activeCard.project.title}
                     </h2>
+                    {/* Ink Stamp */}
+                    <span className="inline-block px-2.5 py-0.5 rounded-sm border-2 border-dashed border-[#c2410c]/75 text-[#c2410c] font-mono text-[10px] font-black uppercase tracking-widest -rotate-2 select-none">
+                      {activeCard.project.liveLink ? '✓ LIVE DEPLOYED' : '★ OPEN SOURCE'}
+                    </span>
                     <p className="text-xs sm:text-sm text-[#1b2232]/85 leading-relaxed font-medium">
                       {activeCard.project.shortDesc}
                     </p>
@@ -652,7 +701,8 @@ export default function PaperfolioView({ onSwitchToModern }) {
 
                   {/* Tilted Yellow Sticky Note */}
                   <div className="md:col-span-6 flex justify-center">
-                    <div className="w-full max-w-[300px] bg-[#fde047] p-6 shadow-[0_18px_36px_rgba(0,0,0,0.22)] rotate-[3deg] hover:rotate-0 transition-transform border border-amber-400/50 space-y-4">
+                    <div className="relative w-full max-w-[300px] bg-[#fde047] p-6 shadow-[0_18px_36px_rgba(0,0,0,0.22)] rotate-[3deg] hover:rotate-0 transition-transform border border-amber-400/50 space-y-4">
+                      <WashiTape className="absolute -top-2.5 left-1/2 -translate-x-1/2 rotate-2 z-10" />
                       <h3
                         className="text-2xl font-bold text-[#142552]"
                         style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
@@ -729,8 +779,18 @@ export default function PaperfolioView({ onSwitchToModern }) {
         </AnimatePresence>
       </div>
 
-      {/* Bottom Slim Progress Scrubber */}
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-full bg-[#142552]/75 backdrop-blur-md border border-white/15 shadow-lg">
+      {/* Bottom Slim Progress Scrubber + Sound Toggle */}
+      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 px-4 py-2 rounded-full bg-[#142552]/80 backdrop-blur-md border border-white/15 shadow-lg">
+        <button
+          type="button"
+          onClick={toggleSound}
+          aria-label={soundOn ? 'Mute paper sounds' : 'Unmute paper sounds'}
+          title={soundOn ? 'Paper sound ON' : 'Paper sound OFF'}
+          className="text-white/85 hover:text-[#fde047] transition-colors cursor-pointer"
+        >
+          {soundOn ? <FaVolumeUp size={12} /> : <FaVolumeMute size={12} />}
+        </button>
+        <span className="w-px h-3.5 bg-white/20" aria-hidden="true" />
         <span className="font-mono text-[10px] font-bold text-white/85">
           {String(currentIdx + 1).padStart(2, '0')}
         </span>
@@ -741,7 +801,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
           value={currentIdx}
           onChange={(e) => goTo(Number(e.target.value))}
           aria-label="Jump to portfolio card"
-          className="w-36 sm:w-56 accent-[#f7f2e7] cursor-pointer"
+          className="w-32 sm:w-52 accent-[#f7f2e7] cursor-pointer"
         />
         <span className="font-mono text-[10px] font-bold text-white/85">
           {String(total).padStart(2, '0')}
