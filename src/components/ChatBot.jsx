@@ -358,7 +358,7 @@ function formatEntryReply(entry, { detailed = false } = {}) {
   };
 }
 
-const FOLLOW_UP_MORE_RE = /^(?:more|tell me more|more info|details|more details|explain|explain more|features|elaborate|go on|continue|deep dive|stack|how)\??$/i;
+const FOLLOW_UP_MORE_RE = /^(?:even\s+more|more|more\s+please|more\s+info|more\s+details|tell\s+(?:me\s+)?more|details|detail|explain|explain\s+more|features|elaborate|go\s+on|continue|deep\s+dive|anything\s+else|what\s+else|stack|how)\??$/i;
 
 function getFallbackReply() {
   return {
