@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary SEO Meta Tags -->
-    <title>Kami Likhith | Mobile App, AI & Full-Stack Developer | AuraMusic Creator</title>
-    <meta name="title" content="Kami Likhith | Mobile App, AI & Full-Stack Developer | AuraMusic Creator" />
-    <meta name="description" content="Kami Likhith (K. Likhith) — Mobile App, AI & Full-Stack Developer at NBKRIST. Creator of AuraMusic (Android, Desktop & TV, 400K+ lines, 150+ downloads), SV Care Diagnostics, and CampusIQ. Building with Kotlin, Jetpack Compose, Python, LangChain, React, Next.js, and Go." />
+    <title>Kami Likhith | Mobile, AI & Full-Stack Developer</title>
+    <meta name="title" content="Kami Likhith | Mobile, AI & Full-Stack Developer" />
+    <meta name="description" content="Kami Likhith — Mobile App, AI & Full-Stack Developer. Creator of AuraMusic, SV Care Diagnostics & CampusIQ. Kotlin, Python, React, Next.js & Go." />
     <meta name="keywords" content="Kami Likhith, kamilikhith, K Likhith, lucky__likhith, likhith portfolio, AI developer, mobile app developer, Android developer, Kotlin developer, Jetpack Compose, Compose Multiplatform, AuraMusic, software engineer, full stack developer, React developer, Next.js, Go WebSockets, LangChain, RAG, cybersecurity, AI data science, NBKRIST, SV Care Diagnostics, CampusIQ, StudentHub, Secure Vault, Incog Talkk" />
     <meta name="author" content="Kami Likhith" />
     <meta name="robots" content="index, follow" />
@@ -44,17 +44,27 @@
     <meta name="apple-mobile-web-app-title" content="Kami Likhith" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Structured Data: JSON-LD (WebSite + Person + SoftwareApplication ItemList + FAQPage) -->
+    <!-- Structured Data: JSON-LD (WebSite + ProfilePage + Person + SoftwareApplication ItemList + FAQPage) -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "WebSite",
+          "@id": "https://devlikhith.vercel.app/#website",
           "name": "Kami Likhith Portfolio",
           "url": "https://devlikhith.vercel.app/",
+          "inLanguage": "en",
           "description": "Official Portfolio of Kami Likhith — Mobile App Developer, Full-Stack Software Engineer, and Creator of AuraMusic.",
           "author": { "@id": "https://devlikhith.vercel.app/#person" }
+        },
+        {
+          "@type": "ProfilePage",
+          "@id": "https://devlikhith.vercel.app/#profilepage",
+          "url": "https://devlikhith.vercel.app/",
+          "name": "Kami Likhith | Mobile, AI & Full-Stack Developer",
+          "isPartOf": { "@id": "https://devlikhith.vercel.app/#website" },
+          "mainEntity": { "@id": "https://devlikhith.vercel.app/#person" }
         },
         {
           "@type": "Person",
@@ -70,8 +80,7 @@
           "sameAs": [
             "https://github.com/likhith3035",
             "https://linkedin.com/in/likhith-kami",
-            "https://www.instagram.com/lucky__likhith/",
-            "https://auramusic-web-psi.vercel.app/"
+            "https://www.instagram.com/lucky__likhith/"
           ],
           "alumniOf": {
             "@type": "EducationalOrganization",
@@ -117,6 +126,7 @@
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "Android, Windows, Linux, Android TV",
               "softwareVersion": "3.5.0",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -131,6 +141,7 @@
               "url": "https://learnonva.vercel.app/",
               "applicationCategory": "EducationalApplication",
               "operatingSystem": "Web",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -145,6 +156,7 @@
               "url": "https://svcarehealthdiagnostics.vercel.app/",
               "applicationCategory": "HealthApplication",
               "operatingSystem": "Web",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -159,6 +171,7 @@
               "url": "https://gensync-78.vercel.app/",
               "applicationCategory": "EducationalApplication",
               "operatingSystem": "Web, Android, iOS",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -173,6 +186,7 @@
               "url": "https://github.com/likhith3035/secure-vault-folder-encryption",
               "applicationCategory": "SecurityApplication",
               "operatingSystem": "Windows, Linux",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -187,6 +201,7 @@
               "url": "https://incogtalkk.netlify.app/",
               "applicationCategory": "CommunicationApplication",
               "operatingSystem": "Web",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -201,6 +216,7 @@
               "url": "https://nbkristhostelportal.netlify.app/",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web",
+              "author": { "@id": "https://devlikhith.vercel.app/#person" },
               "offers": {
                 "@type": "Offer",
                 "price": "0",
