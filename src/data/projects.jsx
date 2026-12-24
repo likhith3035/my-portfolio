@@ -285,7 +285,39 @@ export const PROJECTS = [
     linkedin: 'https://www.linkedin.com/posts/likhith-kami_hackprix-hackprixseason3-gensync-activity-7475955719209500672-yWf1',
     featured: true,
     categories: ['Web', 'AI', 'Mobile'],
-    coverImage: '/projects/studenthub-cover.jpg',
+    coverImage: '/projects/studenthub/landing-hero.jpg',
+    screenshots: [
+      {
+        src: '/projects/studenthub/landing-hero.jpg',
+        title: 'Landing Hero — Your All-in-One Campus Hub',
+        category: 'Overview & Branding',
+        desc: 'Clean hero introducing StudentHub by GenSync with PWA app highlights, resource upload preview, and campus event badge.',
+      },
+      {
+        src: '/projects/studenthub/dashboard.jpg',
+        title: 'Student Dashboard & Activity Hub',
+        category: 'Dashboard',
+        desc: 'Unified student dashboard with Opportunities, Projects, Resources, Events, AI Chatbot, daily motivation, points, and weekly activity.',
+      },
+      {
+        src: '/projects/studenthub/sharing-hub.jpg',
+        title: 'Sharing Hub — 6-Digit Access Codes',
+        category: 'Secure Sharing',
+        desc: 'Temporary code-based content sharing hub for securely exchanging notes, projects, and resources with classmates.',
+      },
+      {
+        src: '/projects/studenthub/profile.jpg',
+        title: 'Student Profile, Streaks & Certificates',
+        category: 'Profile & Social',
+        desc: 'Personal profile with posts, followers, streaks, certificates, achievements, and activity tabs.',
+      },
+      {
+        src: '/projects/studenthub/login-auth.jpg',
+        title: 'Sign In & Google OAuth Flow',
+        category: 'Authentication',
+        desc: 'Minimal student authentication screen supporting email/password and one-tap Google sign-in.',
+      },
+    ],
   },
   {
     id: 'svcare',
