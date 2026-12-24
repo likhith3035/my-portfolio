@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaTimes, FaPaperPlane, FaRobot, FaCommentDots, FaRedo, FaFileAlt, FaEnvelope, FaCopy, FaCheck } from 'react-icons/fa';
+import { FaTimes, FaPaperPlane, FaRobot, FaCommentDots, FaRedo, FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
 
 const MAX_INPUT_LEN = 400;
 const COOLDOWN_MS = 2000;
@@ -457,20 +457,71 @@ export default function ChatBot() {
       navigator.clipboard?.writeText('+918885426155');
       setCopiedKey('copy-phone');
       setTimeout(() => setCopiedKey(null), 1800);
+    } else if (type.startsWith('scroll:')) {
+      const selector = type.slice('scroll:'.length);
+      setOpen(false);
+      setTimeout(() => {
+        document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
     }
   };
 
-  const getSmartActions = (replyText, fallbackEntry) => {
+  const getSmartActions = (replyText, userText, fallbackEntry) => {
     const actions = [];
+    const combined = `${replyText} ${userText}`.toLowerCase();
     const hasPhone = /88854\s*26155/.test(replyText);
     const hasEmail = /kamilikhith@gmail\.com/i.test(replyText);
-    const hasResume = /resume\.pdf/i.test(replyText) || fallbackEntry?.id === 'resume';
+    const hasResume = /resume\.pdf|resume/i.test(replyText) || fallbackEntry?.id === 'resume';
 
     if (hasPhone) actions.push({ type: 'copy-phone', label: 'Copy Number' });
     if (hasEmail) actions.push({ type: 'copy-email', label: 'Copy Email' });
     if (hasResume) actions.push({ type: 'resume', label: 'View Resume' });
-    if (hasPhone || hasEmail) actions.push({ type: 'contact', label: 'Send Message' });
-    return actions;
+    if (hasPhone || hasEmail || /send\s+(?:a\s+)?(?:message|hi|hello)/i.test(userText)) {
+      actions.push({ type: 'contact', label: 'Send Message' });
+    }
+    if (actions.length === 0) {
+      if (/auramusic|campusiq|sv\s*care|studenthub|secure\s*vault|incog|hostel|projects/i.test(combined)) {
+        actions.push({ type: 'scroll:#projects', label: 'View Projects' });
+      } else if (/supraja|intern|experience|hackathon|buildathon/i.test(combined)) {
+        actions.push({ type: 'scroll:#experience', label: 'View Experience' });
+      } else if (/nbkrist|about|cgpa|education/i.test(combined)) {
+        actions.push({ type: 'scroll:#about', label: 'Go to About' });
+      }
+    }
+    return actions.slice(0, 3);
+  };
+
+  const getSmartFollowUps = (replyText, userText, fallbackEntry) => {
+    const ctx = `${replyText} ${userText}`.toLowerCase();
+    if (/auramusic/.test(ctx)) {
+      return [
+        { label: 'AuraMusic vs CampusIQ', q: 'Compare AuraMusic and CampusIQ in 2 lines' },
+        { label: 'Codebase Scale', q: 'How many lines of code does AuraMusic have?' },
+        { label: 'Tech Stack', q: 'What is your tech stack?' },
+      ];
+    }
+    if (/campusiq|studenthub|sv\s*care/.test(ctx)) {
+      return [
+        { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+        { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
+        { label: 'Why hire Likhith?', q: 'Why should I hire Likhith?' },
+      ];
+    }
+    if (/88854|kamilikhith@gmail|contact|send\s+(?:hi|message)/.test(ctx)) {
+      return [
+        { label: 'View Resume', q: 'Show me your resume' },
+        { label: 'Projects', q: 'What projects did you build?' },
+        { label: 'Availability', q: 'Is Likhith available for internships or freelance?' },
+      ];
+    }
+    if (/hackathon|supraja|intern|buildathon|hackprix/.test(ctx)) {
+      return [
+        { label: 'Why hire Likhith?', q: 'Why should I hire Likhith?' },
+        { label: 'Resume', q: 'Show me your resume' },
+        { label: 'Projects', q: 'What projects did you build?' },
+      ];
+    }
+    return fallbackEntry?.followUps || DEFAULT_FOLLOWUPS;
   };
 
   const resetChat = () => {
@@ -487,7 +538,7 @@ export default function ChatBot() {
 
     const userMsg = { from: 'user', text };
     const nextHistory = [...messages, userMsg]
-      .slice(-6)
+      .slice(-10)
       .map((m) => ({
         role: m.from === 'bot' ? 'assistant' : 'user',
         content: m.text,
@@ -530,8 +581,8 @@ export default function ChatBot() {
           {
             from: 'bot',
             text: data.reply,
-            followUps: entry?.followUps || DEFAULT_FOLLOWUPS,
-            actions: getSmartActions(data.reply, entry),
+            followUps: getSmartFollowUps(data.reply, text, entry),
+            actions: getSmartActions(data.reply, text, entry),
             source: data.provider === 'guardrail' ? 'instant' : 'ai',
           },
         ]);
@@ -688,6 +739,7 @@ export default function ChatBot() {
                           >
                             {action.type === 'resume' && <FaFileAlt size={10} />}
                             {action.type === 'contact' && <FaEnvelope size={10} />}
+                            {action.type.startsWith('scroll:') && <FaArrowDown size={9} />}
                             {(action.type === 'copy-email' || action.type === 'copy-phone') &&
                               (copiedKey === action.type ? <FaCheck size={10} /> : <FaCopy size={10} />)}
                             {(action.type === 'copy-email' || action.type === 'copy-phone') && copiedKey === action.type
