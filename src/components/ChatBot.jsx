@@ -415,7 +415,7 @@ export default function ChatBot() {
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const lastTopicIdRef = useRef(null);
   const endRef = useRef(null);
@@ -451,9 +451,26 @@ export default function ChatBot() {
       setOpen(false);
     } else if (type === 'copy-email') {
       navigator.clipboard?.writeText('kamilikhith@gmail.com');
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 1800);
+      setCopiedKey('copy-email');
+      setTimeout(() => setCopiedKey(null), 1800);
+    } else if (type === 'copy-phone') {
+      navigator.clipboard?.writeText('+918885426155');
+      setCopiedKey('copy-phone');
+      setTimeout(() => setCopiedKey(null), 1800);
     }
+  };
+
+  const getSmartActions = (replyText, fallbackEntry) => {
+    const actions = [];
+    const hasPhone = /88854\s*26155/.test(replyText);
+    const hasEmail = /kamilikhith@gmail\.com/i.test(replyText);
+    const hasResume = /resume\.pdf/i.test(replyText) || fallbackEntry?.id === 'resume';
+
+    if (hasPhone) actions.push({ type: 'copy-phone', label: 'Copy Number' });
+    if (hasEmail) actions.push({ type: 'copy-email', label: 'Copy Email' });
+    if (hasResume) actions.push({ type: 'resume', label: 'View Resume' });
+    if (hasPhone || hasEmail) actions.push({ type: 'contact', label: 'Send Message' });
+    return actions;
   };
 
   const resetChat = () => {
@@ -514,7 +531,7 @@ export default function ChatBot() {
             from: 'bot',
             text: data.reply,
             followUps: entry?.followUps || DEFAULT_FOLLOWUPS,
-            actions: entry?.actions || [],
+            actions: getSmartActions(data.reply, entry),
             source: data.provider === 'guardrail' ? 'instant' : 'ai',
           },
         ]);
@@ -671,9 +688,11 @@ export default function ChatBot() {
                           >
                             {action.type === 'resume' && <FaFileAlt size={10} />}
                             {action.type === 'contact' && <FaEnvelope size={10} />}
-                            {action.type === 'copy-email' &&
-                              (copiedEmail ? <FaCheck size={10} /> : <FaCopy size={10} />)}
-                            {action.type === 'copy-email' && copiedEmail ? 'Copied!' : action.label}
+                            {(action.type === 'copy-email' || action.type === 'copy-phone') &&
+                              (copiedKey === action.type ? <FaCheck size={10} /> : <FaCopy size={10} />)}
+                            {(action.type === 'copy-email' || action.type === 'copy-phone') && copiedKey === action.type
+                              ? 'Copied!'
+                              : action.label}
                           </button>
                         ))}
                       </div>
