@@ -571,42 +571,100 @@ export default function PaperfolioView({ onSwitchToModern }) {
 
               {/* ABOUT CARD */}
               {activeCard.id === 'about' && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 py-2">
-                  {[
-                    {
-                      num: '01',
-                      text: "I'm Kami Likhith, a B.Tech AI & Data Science student at NBKRIST (2023–2027 · CGPA 7.5) who loves building real, shipped products.",
-                      rot: '-rotate-1',
-                    },
-                    {
-                      num: '02',
-                      text: 'I build native Android & multiplatform apps in Kotlin + Jetpack Compose (AuraMusic v3.5.0, 400K+ tracked lines), plus React & Next.js web platforms.',
-                      rot: 'rotate-1',
-                    },
-                    {
-                      num: '03',
-                      text: 'My AI & security work spans RAG pipelines, LangChain, Sarvam AI voice assistants, Metasploit pentesting, and AES-256 encryption.',
-                      rot: 'rotate-1',
-                    },
-                    {
-                      num: '04',
-                      text: 'Based in Srikalahasti, India. Open to internships, freelance projects, and full-time software engineering roles.',
-                      rot: '-rotate-1',
-                    },
-                  ].map((note) => (
-                    <div
-                      key={note.num}
-                      className={`relative bg-[#fffdf5] rounded-[3px] shadow-[0_8px_18px_rgba(0,0,0,0.14)] border border-black/10 ${note.rot} hover:rotate-0 transition-transform`}
-                    >
-                      <WashiTape className="absolute -top-2 left-1/2 -translate-x-1/2 -rotate-2 z-10" />
-                      <div className="bg-[#1b2232] text-[#fce17a] px-3 py-1 font-mono text-[10px] font-bold tracking-wider rounded-t-[2px]">
-                        {note.num}
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-10 items-center py-2">
+                  {/* Left: Taped Polaroid Portrait + Social Stickers */}
+                  <div className="md:col-span-5 flex flex-col items-center gap-4">
+                    <div className="relative bg-white p-2.5 pb-4 rounded-[3px] shadow-[0_14px_30px_rgba(0,0,0,0.22)] border border-black/10 -rotate-2 hover:rotate-0 transition-transform w-full max-w-[210px] sm:max-w-[235px]">
+                      <WashiTape className="absolute -top-2.5 left-1/2 -translate-x-1/2 rotate-2 z-10" />
+                      <div className="aspect-[4/4.4] w-full overflow-hidden rounded-[2px] bg-zinc-200">
+                        <img
+                          src="/likhith.webp"
+                          onError={(e) => {
+                            e.currentTarget.src = '/likhith.jpg';
+                          }}
+                          alt="Kami Likhith"
+                          className="w-full h-full object-cover object-top"
+                        />
                       </div>
-                      <p className="p-4 text-xs sm:text-sm font-medium text-[#1b2232] leading-relaxed">
-                        {note.text}
+                      <div className="mt-2.5 text-center font-mono text-[10px] font-bold text-[#1b2232]/80 tracking-wide">
+                        Kami Likhith · IN
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <a
+                        href="https://github.com/likhith3035"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-1 bg-[#14171f] text-white font-mono text-[10px] font-bold uppercase tracking-wider rounded-[2px] shadow hover:bg-[#e65120] transition-colors"
+                      >
+                        GitHub ↗
+                      </a>
+                      <a
+                        href="https://linkedin.com/in/likhith-kami"
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-3 py-1 bg-[#0a66c2] text-white font-mono text-[10px] font-bold uppercase tracking-wider rounded-[2px] shadow hover:bg-[#14171f] transition-colors"
+                      >
+                        LinkedIn ↗
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Right: Clean Editorial Story + Mini Stat Stamps */}
+                  <div className="md:col-span-7 space-y-5">
+                    <div className="space-y-1.5">
+                      <h2
+                        className="text-4xl sm:text-5xl font-bold text-[#142552] leading-none"
+                        style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
+                      >
+                        About me <span className="text-[#e65120]">*</span>
+                      </h2>
+                      <p className="text-xs sm:text-sm font-medium text-[#1b2232]/90 leading-relaxed pt-1">
+                        I&apos;m <span className="font-bold text-[#142552]">Kami Likhith</span>, a
+                        B.Tech AI &amp; Data Science student at NBKRIST who ships real software —
+                        from multiplatform Android apps to production web platforms and AI tools.
                       </p>
                     </div>
-                  ))}
+
+                    {/* 3 Crisp Stat Stamps */}
+                    <div className="grid grid-cols-3 gap-2 border-y border-dashed border-[#1b2232]/25 py-3 font-mono">
+                      <div>
+                        <div className="text-sm sm:text-base font-black text-[#142552]">2023–27</div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#1b2232]/65 font-bold">
+                          B.Tech AI&amp;DS
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-sm sm:text-base font-black text-[#142552]">7.5 / 10</div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#1b2232]/65 font-bold">
+                          CGPA
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-sm sm:text-base font-black text-[#e65120]">150+</div>
+                        <div className="text-[9px] uppercase tracking-wider text-[#1b2232]/65 font-bold">
+                          App Installs
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3 Crisp Focus Lines */}
+                    <ul className="space-y-2 text-xs sm:text-[13px] font-medium text-[#1b2232]/90">
+                      <li className="flex items-start gap-2.5">
+                        <span className="font-mono text-[10px] font-black text-[#e65120] mt-0.5">01</span>
+                        <span>Kotlin, Jetpack Compose, Media3 &amp; Go backends (AuraMusic v3.5.0).</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="font-mono text-[10px] font-black text-[#e65120] mt-0.5">02</span>
+                        <span>React, Next.js, RAG/LangChain, Sarvam AI &amp; AES-256 security.</span>
+                      </li>
+                      <li className="flex items-start gap-2.5">
+                        <span className="font-mono text-[10px] font-black text-[#e65120] mt-0.5">03</span>
+                        <span>Based in Srikalahasti, IN · Open to internships &amp; freelance work.</span>
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               )}
 
