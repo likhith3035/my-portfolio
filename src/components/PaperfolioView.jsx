@@ -95,9 +95,11 @@ function PolaroidStack({ project }) {
   }, [project]);
 
   const [idx, setIdx] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     setIdx(0);
+    setZoomed(false);
   }, [project.id]);
 
   if (images.length === 0) return null;
@@ -125,8 +127,14 @@ function PolaroidStack({ project }) {
             project.isMobileApp ? 'rotate-2 hover:rotate-0' : 'rotate-1 hover:rotate-0'
           }`}
         >
-          <div
-            className={`relative overflow-hidden rounded-sm bg-zinc-100 ${
+          <button
+            type="button"
+            onClick={() => {
+              sound.paperTap();
+              setZoomed(true);
+            }}
+            aria-label={`Zoom ${current.title}`}
+            className={`relative w-full block overflow-hidden rounded-sm bg-zinc-100 cursor-zoom-in ${
               project.isMobileApp ? 'aspect-[9/16] max-h-[270px] mx-auto' : 'aspect-[16/10]'
             }`}
           >
@@ -142,7 +150,7 @@ function PolaroidStack({ project }) {
                 className="w-full h-full object-cover object-top"
               />
             </AnimatePresence>
-          </div>
+          </button>
           <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
             <span className="font-mono text-[10px] text-zinc-600 truncate">{current.title}</span>
             {images.length > 1 && (
@@ -171,6 +179,43 @@ function PolaroidStack({ project }) {
           </div>
         </div>
       </div>
+
+      {/* Polaroid Lightbox Zoom */}
+      <AnimatePresence>
+        {zoomed && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setZoomed(false)}
+            className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white p-3 pb-4 rounded-md shadow-2xl max-w-4xl w-full max-h-[88vh] flex flex-col gap-2 cursor-default"
+            >
+              <img
+                src={current.src}
+                alt={current.title}
+                className="w-full max-h-[76vh] object-contain rounded-sm bg-zinc-100"
+              />
+              <div className="flex items-center justify-between text-xs font-mono text-zinc-700 px-1">
+                <span className="font-bold truncate">{current.title}</span>
+                <button
+                  type="button"
+                  onClick={() => setZoomed(false)}
+                  className="px-2.5 py-1 rounded bg-zinc-900 text-white text-[10px] font-bold uppercase cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -231,24 +276,37 @@ export default function PaperfolioView({ onSwitchToModern }) {
     }
   };
 
+  const wheelLockRef = useMemo(() => ({ until: 0 }), []);
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'ArrowRight') goTo(currentIdx + 1);
-      if (e.key === 'ArrowLeft') goTo(currentIdx - 1);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(currentIdx + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(currentIdx - 1);
+    };
+    const onWheel = (e) => {
+      if (e.target.closest('[role="dialog"]') || Math.abs(e.deltaY) < 28) return;
+      const now = Date.now();
+      if (now < wheelLockRef.until) return;
+      wheelLockRef.until = now + 420;
+      goTo(e.deltaY > 0 ? currentIdx + 1 : currentIdx - 1);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [currentIdx, goTo]);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, [currentIdx, goTo, wheelLockRef]);
 
   return (
     <div
       className="min-h-screen w-full relative overflow-x-hidden flex flex-col items-center justify-center px-3 sm:px-6 pt-12 pb-20 text-[#1b2232]"
       style={{
-        backgroundColor: '#2d59b8',
+        backgroundColor: '#2952ad',
         backgroundImage:
-          'linear-gradient(rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.09) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px)',
-        backgroundSize: '24px 24px, 24px 24px, 120px 120px, 120px 120px',
+          'radial-gradient(ellipse at 25% 18%, rgba(255,255,255,0.16), transparent 55%), radial-gradient(ellipse at 85% 88%, rgba(5,12,35,0.42), transparent 52%), linear-gradient(rgba(255,255,255,0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.085) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 100% 100%, 24px 24px, 24px 24px, 120px 120px, 120px 120px',
       }}
     >
       {/* Mobile / Tablet Sticky Tab Strip */}
@@ -280,20 +338,22 @@ export default function PaperfolioView({ onSwitchToModern }) {
         })}
       </div>
 
-      {/* Main Stacked Deck Container */}
-      <div className="relative w-full max-w-[960px] mx-auto">
-        {/* Colored physical stack edges behind the active card */}
+      {/* Main Stacked Deck Container with real 3D perspective */}
+      <div className="relative w-full max-w-[960px] mx-auto" style={{ perspective: '1400px' }}>
+        {/* Tight physical deck thickness: real fan of colored paper edges */}
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#b8d8f8] shadow-xl -translate-x-2.5 translate-y-3 -rotate-[0.8deg]"
+          className="hidden sm:block absolute inset-0 rounded-[4px] pointer-events-none"
+          style={{
+            transform: 'translate(-14px, 16px) rotate(-0.8deg)',
+            background: '#b8d8f8',
+            boxShadow:
+              '2px -2px 0 #f4b6c8, 4px -4px 0 #fce17a, 6px -6px 0 #f7f2e7, 8px -8px 0 #c6f1d6, 10px -10px 0 #b8d8f8, 12px -12px 0 #f4b6c8, 0 32px 60px rgba(5,12,35,0.55)',
+          }}
         />
         <div
           aria-hidden="true"
-          className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#f4b6c8] shadow-lg -translate-x-1.5 translate-y-2 rotate-[0.4deg]"
-        />
-        <div
-          aria-hidden="true"
-          className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#fce17a] shadow-md -translate-x-0.5 translate-y-1"
+          className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#fce17a] shadow-md -translate-x-1 translate-y-1.5 rotate-[0.25deg] pointer-events-none"
         />
 
         {/* Desktop Right-Edge Sticky Index Tabs */}
@@ -335,23 +395,45 @@ export default function PaperfolioView({ onSwitchToModern }) {
             onDragEnd={handleCardDragEnd}
             initial={{
               opacity: 0,
-              x: direction >= 0 ? 78 : -78,
-              rotate: direction >= 0 ? 2.8 : -2.8,
+              x: direction >= 0 ? 84 : -84,
+              rotateZ: direction >= 0 ? 2.6 : -2.6,
+              rotateY: direction >= 0 ? -10 : 10,
             }}
-            animate={{ opacity: 1, x: 0, rotate: 0 }}
+            animate={{ opacity: 1, x: 0, rotateZ: 0, rotateY: 0 }}
             exit={{
               opacity: 0,
-              x: direction >= 0 ? -98 : 98,
-              rotate: direction >= 0 ? -4.5 : 4.5,
+              x: direction >= 0 ? -108 : 108,
+              rotateZ: direction >= 0 ? -4.5 : 4.5,
+              rotateY: direction >= 0 ? 14 : -14,
             }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 rounded-[4px] min-h-[500px] sm:min-h-[520px] p-6 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.6)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-20 rounded-[4px] min-h-[500px] sm:min-h-[520px] p-6 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.65)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
             style={{
               backgroundColor: activeCard.bg,
               backgroundImage: `repeating-linear-gradient(to bottom, transparent, transparent 29px, ${activeCard.lineColor} 30px)`,
               backgroundPosition: '0 46px',
+              transformStyle: 'preserve-3d',
             }}
           >
+            {/* Classic red notebook vertical margin line */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute inset-y-0 left-9 w-px bg-rose-500/20 z-0"
+            />
+            {/* Subtle corner dog-ear fold shadow at bottom-right */}
+            <span
+              aria-hidden="true"
+              style={{
+                background:
+                  'linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(0,0,0,0.12) 100%)',
+              }}
+              className="pointer-events-none absolute bottom-0 right-0 w-7 h-7 [clip-path:polygon(100%_0,0_100%,100%_100%)] opacity-60 z-10"
+            />
+            {/* Subtle page-edge sheen highlight */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-black/[0.045] to-transparent z-0"
+            />
             {/* Subtle real paper fiber grain overlay */}
             <svg
               aria-hidden="true"
@@ -592,8 +674,14 @@ export default function PaperfolioView({ onSwitchToModern }) {
                     </p>
                   </div>
 
-                  {/* Thermal Receipt */}
-                  <div className="md:col-span-7 bg-[#fffef9] text-[#14171f] p-5 sm:p-6 shadow-[0_14px_30px_rgba(0,0,0,0.2)] border border-zinc-300 font-mono rotate-[0.8deg] max-w-lg mx-auto w-full">
+                  {/* Thermal Receipt with Torn Zigzag Bottom Edge */}
+                  <div
+                    className="md:col-span-7 bg-[#fffef9] text-[#14171f] p-5 sm:p-6 pb-8 shadow-[0_14px_30px_rgba(0,0,0,0.22)] border-x border-t border-zinc-300 font-mono rotate-[0.8deg] max-w-lg mx-auto w-full"
+                    style={{
+                      clipPath:
+                        'polygon(0 0, 100% 0, 100% 96%, 96% 100%, 92% 96%, 88% 100%, 84% 96%, 80% 100%, 76% 96%, 72% 100%, 68% 96%, 64% 100%, 60% 96%, 56% 100%, 52% 96%, 48% 100%, 44% 96%, 40% 100%, 36% 96%, 32% 100%, 28% 96%, 24% 100%, 20% 96%, 16% 100%, 12% 96%, 8% 100%, 4% 96%, 0 100%)',
+                    }}
+                  >
                     <div className="text-center border-b border-dashed border-zinc-400 pb-3 mb-3">
                       <div className="text-sm font-black tracking-[0.2em]">SKILL MARKET</div>
                       <div className="text-[10px] text-zinc-500 mt-0.5">Paid in coffee and commits.</div>
