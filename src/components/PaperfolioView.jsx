@@ -277,6 +277,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
   };
 
   const wheelLockRef = useMemo(() => ({ until: 0 }), []);
+  const twoFingerStartRef = useMemo(() => ({ x: null }), []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -284,20 +285,56 @@ export default function PaperfolioView({ onSwitchToModern }) {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(currentIdx + 1);
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(currentIdx - 1);
     };
+
+    // Trackpad two-finger swipe (horizontal deltaX or vertical deltaY)
     const onWheel = (e) => {
-      if (e.target.closest('[role="dialog"]') || Math.abs(e.deltaY) < 28) return;
+      if (e.target.closest('[role="dialog"]')) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      const isHorizontal = absX >= absY && absX >= 22;
+      const isVertical = absY > absX && absY >= 28;
+      if (!isHorizontal && !isVertical) return;
+
+      // Prevent browser back/forward gesture on horizontal trackpad swipe
+      if (isHorizontal) e.preventDefault();
+
       const now = Date.now();
       if (now < wheelLockRef.until) return;
       wheelLockRef.until = now + 420;
-      goTo(e.deltaY > 0 ? currentIdx + 1 : currentIdx - 1);
+
+      const delta = isHorizontal ? e.deltaX : e.deltaY;
+      goTo(delta > 0 ? currentIdx + 1 : currentIdx - 1);
     };
+
+    // Touchscreen two-finger swipe left/right
+    const onTouchStart = (e) => {
+      if (e.touches.length === 2) {
+        twoFingerStartRef.x = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      } else {
+        twoFingerStartRef.x = null;
+      }
+    };
+    const onTouchEnd = (e) => {
+      if (twoFingerStartRef.x === null || e.changedTouches.length === 0) return;
+      const endX = e.changedTouches[0].clientX;
+      const diff = endX - twoFingerStartRef.x;
+      twoFingerStartRef.x = null;
+      if (Math.abs(diff) > 55) {
+        goTo(diff < 0 ? currentIdx + 1 : currentIdx - 1);
+      }
+    };
+
     window.addEventListener('keydown', onKey);
-    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [currentIdx, goTo, wheelLockRef]);
+  }, [currentIdx, goTo, wheelLockRef, twoFingerStartRef]);
 
   return (
     <div
