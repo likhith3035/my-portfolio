@@ -104,7 +104,7 @@ export default function ContactModal({ isOpen, onClose }) {
   const mailtoHref = `mailto:kamilikhith@gmail.com?subject=${encodeURIComponent(
     `Portfolio Inquiry from ${draft.name || 'Visitor'}`
   )}&body=${encodeURIComponent(
-    `Hi Kami,\n\nName: ${draft.name}\nEmail: ${draft.email}\n\nMessage:\n${draft.message}`
+    `Hi Likhith,\n\nName: ${draft.name}\nEmail: ${draft.email}\n\nMessage:\n${draft.message}`
   )}`;
 
   const inputCls = `w-full bg-white/[0.04] border border-white/10 rounded-xl px-4 py-3.5 font-medium text-sm text-white

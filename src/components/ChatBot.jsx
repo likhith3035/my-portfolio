@@ -1,6 +1,9 @@
+import { MAX_EXCHANGES, restoreChat, tidyReply } from '../utils/chatHistory';
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaTimes, FaPaperPlane, FaRobot, FaCommentDots, FaRedo, FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
+import './assistant.css';
+import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiRotateCcw, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX } from 'react-icons/fi';
+import { FaTimes, FaCommentDots, FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
 
 const MAX_INPUT_LEN = 400;
 const COOLDOWN_MS = 2000;
@@ -29,10 +32,10 @@ const KB = [
     keywords: ['svcare', 'diagnostics', 'lab', 'laboratory', 'pathology', 'clinic', 'health'],
     weight: 4,
     answers: [
-      "SV Care Health Diagnostics is a live production clinical lab platform for an ISO 9001:2015 diagnostic center in Srikalahasti. It includes a 100+ test catalogue, doorstep sample booking, WhatsApp prescription uploads, and bilingual English/Telugu UI.\nLive: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
+      "SV Care Health Diagnostics is a live production clinical lab platform for an ISO 9001:2015 diagnostic center in Srikalahasti. It includes a test catalogue, doorstep sample booking, WhatsApp prescription uploads, and bilingual English/Telugu UI.\nLive: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
     ],
     moreDetails:
-      "SV Care Diagnostics details:\n• Built with Next.js 14 for a real ISO 9001:2015 certified clinical pathology lab in Srikalahasti.\n• Includes 100+ searchable diagnostic tests, automated home sample collection booking, WhatsApp API prescription photo quoting, and full English/Telugu accessibility.\nLive: https://svcarehealthdiagnostics.vercel.app/",
+      "SV Care Diagnostics details:\n• Built with Next.js 14 for a real ISO 9001:2015 certified clinical pathology lab in Srikalahasti.\n• Includes searchable diagnostic tests, automated home sample collection booking, WhatsApp API prescription photo quoting, and full English/Telugu accessibility.\nLive: https://svcarehealthdiagnostics.vercel.app/",
     followUps: [
       { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
@@ -129,18 +132,28 @@ const KB = [
     ],
   },
   {
+    id: 'kiosk-vision',
+    phrases: ['kiosk vision', 'self-service kiosk'],
+    keywords: ['kiosk', 'gesture', 'shopping'],
+    weight: 4,
+    answers: ['Kiosk Vision is an accessible shopping kiosk with voice ordering, shopping list scanning and gesture controls. It runs on a local network. https://github.com/likhith3035/Kiosk-vision'],
+    moreDetails: 'The project uses React, TypeScript and FastAPI, with Whisper for speech, Tesseract for OCR and MediaPipe for gestures.',
+    followUps: [{ label: 'Projects', q: 'What projects did you build?' }],
+  },
+  {
     id: 'experience',
-    phrases: ['work experience', 'cybersecurity intern', 'supraja technologies'],
-    keywords: ['experience', 'intern', 'internship', 'supraja', 'metasploit', 'pentest', 'penetration', 'cybersecurity', 'security'],
+    actions: [{ type: 'scroll:#experience', label: 'View experience' }],
+    phrases: ['datavalley', 'apsche', 'data science internship', 'work experience', 'cybersecurity intern', 'supraja technologies'],
+    keywords: ['datavalley', 'apsche', 'experience', 'interned', 'internships', 'intern', 'internship', 'supraja', 'metasploit', 'pentest', 'penetration', 'cybersecurity', 'security'],
     weight: 3,
     answers: [
-      "Cybersecurity Intern at Supraja Technologies (June–July 2025): worked on hands-on penetration testing with Metasploit, vulnerability assessments, and network security auditing. Also built Secure Vault (AES-256-CBC desktop encryption).",
+      "Kami Likhith completed two internships.\n\nDatavalley India · May–June 2026\nData Science with AI, covering machine learning and deep learning in collaboration with APSCHE.\n\nSupraja Technologies · June–July 2025\nCybersecurity, with a focus on network security and vulnerability assessments.",
     ],
     moreDetails:
-      "Experience & security deep dive:\n• On-site Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• Focus: Metasploit penetration testing, vulnerability analysis, ethical hacking & network hardening.\n• Related build: Secure Vault — AES-256-CBC folder encryption with Gmail API OTP delivery.",
+      "Internships:\n• Data Science with AI at Datavalley India in collaboration with APSCHE, 1 May – 30 June 2026.\n• On-site Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• Focus: Metasploit penetration testing, vulnerability analysis, ethical hacking & network hardening.\n• Related build: Secure Vault — AES-256-CBC folder encryption with Gmail API OTP delivery.",
     followUps: [
-      { label: 'Secure Vault', q: 'Tell me about Secure Vault' },
-      { label: 'Resume', q: 'Show me your resume' },
+      { label: 'AI projects', q: 'What AI tools does Likhith use?' },
+      { label: 'Résumé', q: 'Show me the resume' },
       { label: 'Contact', q: 'How can I contact you?' },
     ],
   },
@@ -160,11 +173,12 @@ const KB = [
   },
   {
     id: 'projects',
+    actions: [{ type: 'scroll:#projects', label: 'Explore projects' }],
     phrases: ['what projects', 'featured projects', 'your work', 'key projects'],
     keywords: ['project', 'projects', 'portfolio', 'built'],
     weight: 2,
     answers: [
-      "Featured projects:\n• AuraMusic v3.5.0 — Android, Desktop & TV music player (150+ downloads)\n• SV Care Diagnostics — ISO 9001:2015 clinical lab platform\n• CampusIQ — AI student analytics (KPMG Hackathon)\n• StudentHub — Campus PWA + Sarvam AI (HackPrix Finalist)\n• Secure Vault — AES-256 folder encryption\n• Incog Talkk — WebRTC P2P chat\n• Hostel Portal — Firebase room management",
+      "Likhith built AuraMusic, a music player for Android, desktop and TV with 150+ downloads. He also built SV Care for bilingual lab bookings and Kiosk Vision for hands-free shopping.",
     ],
     followUps: [
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
@@ -212,6 +226,15 @@ const KB = [
     ],
   },
   {
+    id: 'availability',
+    phrases: ['why hire', 'why should i hire', 'open to work', 'available for internships', 'looking for work'],
+    keywords: ['hiring', 'availability', 'available'],
+    weight: 4,
+    answers: ['Likhith is open to internships, freelance projects and engineering roles. He built AuraMusic for Android, desktop and TV, and a bilingual booking site for SV Care Diagnostics.'],
+    actions: [{ type: 'contact', label: 'Contact Likhith' }, { type: 'resume', label: 'View résumé' }],
+    followUps: [{label: 'Projects', q: 'What projects has Likhith built?'}, {label: 'Internships', q: 'Where has Likhith interned?'}],
+  },
+  {
     id: 'contact',
     phrases: ['contact you', 'get in touch', 'reach out', 'hire you', 'available for hire', 'mail id', 'email id', 'phone number', 'mobile number', 'contact number', 'his mail', 'your mail'],
     keywords: ['contact', 'email', 'mail', 'gmail', 'phone', 'number', 'call', 'reach', 'hire', 'freelance', 'available', 'internship', 'whatsapp', 'message'],
@@ -249,10 +272,10 @@ const KB = [
     keywords: ['about', 'likhith', 'kami', 'kamilikhith', 'introduce', 'bio'],
     weight: 2,
     answers: [
-      "Kami Likhith (K. Likhith) is a Mobile App, AI & Full-Stack Developer pursuing B.Tech in AI & Data Science at NBKRIST (2023–2027). Creator of AuraMusic (v3.5.0), SV Care Diagnostics, and CampusIQ — building with Kotlin, Jetpack Compose, Python, React, Next.js, and Go.",
+      "Kami Likhith is a forward deployed engineer and mobile app developer studying AI and Data Science at NBKRIST. He builds Android apps with Kotlin and full-stack websites with React. His work includes AuraMusic, SV Care Diagnostics and CampusIQ.",
     ],
     moreDetails:
-      "More about Kami Likhith:\n• Based in Srikalahasti, Andhra Pradesh, India (IST / UTC+05:30).\n• B.Tech AI & Data Science @ NBKRIST (2023–2027) · CGPA: 7.5 / 10.\n• Former Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• 2nd Prize at IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25) & HackPrix Season 3 National Finalist.\n• Flagship project: AuraMusic v3.5.0 (400K+ lines, 150+ downloads across Android, Desktop & TV).\n• Open to internships, freelance projects, and software engineering roles.",
+      "More about Kami Likhith:\n• Based in Srikalahasti, Andhra Pradesh, India (IST / UTC+05:30).\n• B.Tech AI & Data Science @ NBKRIST (2023–2027) · CGPA: 7.5 / 10.\n• Data Science with AI at Datavalley India (May–June 2026) and cybersecurity at Supraja Technologies (June–July 2025).\n• 2nd Prize at IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25) & HackPrix Season 3 National Finalist.\n• Flagship project: AuraMusic v3.5.0 (400K+ lines, 150+ downloads across Android, Desktop & TV).\n• Open to internships, freelance projects, and software engineering roles.",
     followUps: [
       { label: 'Projects', q: 'What projects did you build?' },
       { label: 'Tech Stack', q: 'What is your tech stack?' },
@@ -395,20 +418,23 @@ function formatText(text) {
   });
 }
 
-const INITIAL_MESSAGES = [
-  {
-    from: 'bot',
-    text: "Hey! I'm Kami Likhith's portfolio assistant. Ask me about AuraMusic, his projects, tech stack, hackathons, or contact info.",
-    followUps: [
-      { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
-      { label: 'Projects', q: 'What projects did you build?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Resume', q: 'Show me your resume' },
-    ],
-    actions: [],
-    source: 'instant',
-  },
+const prompts = [
+  { icon: FiMail, label: 'Is Likhith available for work?', topic: 'availability' },
+  { icon: FiGrid, label: 'What has Likhith built?', topic: 'projects' },
+  { icon: FiBriefcase, label: 'Where has he interned?', topic: 'experience' },
+  { icon: FiCode, label: 'Which tools does he use?', topic: 'skills' },
+  { icon: FiSmartphone, label: 'How does AuraMusic work?', topic: 'auramusic' },
+  { icon: FiAward, label: 'Which events has he joined?', topic: 'hackathons' },
+  { icon: FiBookOpen, label: 'What is he studying?', topic: 'education' },
+  { icon: FiShoppingCart, label: 'What is Kiosk Vision?', topic: 'kiosk-vision' },
+  { icon: FiCpu, label: 'How does he use AI?', topic: 'ai' },
+  { icon: FiMapPin, label: 'Where is Likhith based?', topic: 'location' },
 ];
+
+function choosePrompts(previous = []) {
+  const pool = prompts.filter(item => !previous.includes(item));
+  return Array.from({ length: 3 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+}
 
 const STORAGE_KEY = 'likhith_portfolio_chat_v1';
 
@@ -416,31 +442,31 @@ export default function ChatBot() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState(() => {
     try {
-      const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
+      return restoreChat(JSON.parse(sessionStorage.getItem(STORAGE_KEY)));
     } catch {
-      // Ignore storage errors (private mode / quota).
+      return [];
     }
-    return INITIAL_MESSAGES;
   });
+  const [starters, setStarters] = useState(choosePrompts);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
-  const lastTopicIdRef = useRef(null);
-  const endRef = useRef(null);
+  const lastTopicIdRef = useRef(messages.at(-1)?.topicId);
+  const logRef = useRef(null);
+  const triggerRef = useRef(null);
+  const pending = useRef(null);
+  const welcome = messages.length === 0;
   const inputRef = useRef(null);
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+      if (welcome) sessionStorage.removeItem(STORAGE_KEY);
+      else if (messages.at(-1).from === 'bot') sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
     } catch {
       // Ignore storage errors.
     }
-  }, [messages]);
+  }, [messages, welcome]);
 
   useEffect(() => {
     window.__openChatBot = () => setOpen(true);
@@ -450,18 +476,45 @@ export default function ChatBot() {
   }, []);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, typing]);
+    const log = logRef.current;
+    if (!open || !log) return;
+    const latest = log.lastElementChild;
+    if (welcome || !latest) {
+      log.scrollTop = 0;
+      return;
+    }
+    // Start with the question and its answer together. Keep long replies readable from the top.
+    const question = latest.previousElementSibling;
+    const start = question && question.offsetTop + log.clientHeight >= latest.offsetTop + Math.min(latest.offsetHeight, 180)
+      ? question : latest;
+    log.scrollTop = Math.max(0, start.offsetTop - 12);
+  }, [messages, typing, open, welcome]);
 
   useEffect(() => {
     if (!open) return;
-    setTimeout(() => inputRef.current?.focus(), 180);
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false);
+    const timer = setTimeout(() => {
+      if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
+    }, 180);
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open]);
+
+  useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    if (!cooldownUntil) return;
+    const timer = setTimeout(() => setCooldownUntil(0), Math.max(0, cooldownUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [cooldownUntil]);
 
   const handleAction = (type) => {
     if (type === 'resume') {
@@ -546,28 +599,30 @@ export default function ChatBot() {
   };
 
   const resetChat = () => {
+    pending.current?.abort();
+    pending.current = null;
+    setCooldownUntil(0);
     lastTopicIdRef.current = null;
-    setMessages(INITIAL_MESSAGES);
+    setMessages([]);
+    setStarters(choosePrompts);
+    setCopiedKey(null);
     setInput('');
     setTyping(false);
-    try {
-      sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
   };
 
-  const copyReply = (text, idx) => {
-    navigator.clipboard?.writeText(text);
+  const copyReply = async (text, idx) => {
+    try { await navigator.clipboard.writeText(text); } catch { return; }
     setCopiedKey(`msg-${idx}`);
     setTimeout(() => setCopiedKey(null), 1600);
   };
 
-  const send = async (override, { fromChip = false } = {}) => {
+  const send = async (override, { fromChip = false, topic } = {}) => {
     const text = (override ?? input).trim().slice(0, MAX_INPUT_LEN);
-    if (!text || typing) return;
+    if (!text || typing || pending.current) return;
     if (!fromChip && Date.now() < cooldownUntil) return;
 
+    const request = new AbortController();
+    pending.current = request;
     const userMsg = { from: 'user', text };
     const nextHistory = [...messages, userMsg]
       .slice(-10)
@@ -576,101 +631,73 @@ export default function ChatBot() {
         content: m.text,
       }));
 
-    setMessages((prev) => [...prev, userMsg]);
+    setCopiedKey(null);
+    setMessages(prev => [...prev.slice(-2 * (MAX_EXCHANGES - 1)), userMsg]);
     setInput('');
     setTyping(true);
 
-    // 1. Local-first ONLY for chip clicks and pure 1-word greetings/thanks (saves quota, stays instant).
-    //    All typed natural-language questions go straight to /api/chat (Groq -> Gemini),
-    //    with the local matcher + follow-up memory as fallback if offline or rate-limited.
-    const { entry } = matchLocalKB(text);
-    const wordCount = text.split(/\s+/).filter(Boolean).length;
-    if (entry && (fromChip || (entry.exactOnly && wordCount === 1))) {
-      lastTopicIdRef.current = entry.id;
-      setTimeout(() => {
-        setMessages((prev) => [...prev, { from: 'bot', ...formatEntryReply(entry) }]);
-        setTyping(false);
-      }, 220);
+    const entry = topic ? KB.find(item => item.id === topic) : matchLocalKB(text).entry;
+    const previous = FOLLOW_UP_MORE_RE.test(text)
+      ? KB.find(item => item.id === lastTopicIdRef.current)
+      : null;
+    const localReply = () => {
+      if (previous?.moreDetails) return formatEntryReply(previous, { detailed: true });
+      return entry ? formatEntryReply(entry) : getFallbackReply();
+    };
+    const finish = reply => {
+      if (request.signal.aborted) return;
+      const message = tidyReply({ from: 'bot', ...reply });
+      lastTopicIdRef.current = message.topicId;
+      setMessages(prev => [...prev, message]);
+      pending.current = null;
+      setTyping(false);
+    };
+
+    if (previous?.moreDetails || (entry && (fromChip || (entry.exactOnly && !text.includes(' '))))) {
+      setTimeout(() => finish(localReply()), 180);
       return;
     }
 
-    // 2. Free-form / nuanced questions -> serverless Groq -> Gemini failover with rate limiting.
     setCooldownUntil(Date.now() + COOLDOWN_MS);
     try {
       const res = await fetch('/api/chat', {
+        signal: request.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: text,
-          history: nextHistory.slice(0, -1),
-        }),
+        body: JSON.stringify({ message: text, history: nextHistory.slice(0, -1) }),
       });
-
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.reply) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            from: 'bot',
-            text: data.reply,
-            followUps:
-              Array.isArray(data.followUps) && data.followUps.length > 0
-                ? data.followUps
-                : getSmartFollowUps(data.reply, text, entry),
-            actions: getSmartActions(data.reply, text, entry),
-            source: data.provider === 'guardrail' ? 'instant' : 'ai',
-          },
-        ]);
-        setTyping(false);
-        return;
+        finish({
+          text: data.reply,
+          topicId: entry?.id,
+          followUps: data.followUps?.length ? data.followUps : getSmartFollowUps(data.reply, text, entry),
+          actions: getSmartActions(data.reply, text, entry),
+          source: data.provider === 'guardrail' ? 'instant' : 'ai',
+        });
+      } else {
+        const fallback = localReply();
+        if (res.status === 429) fallback.text = 'Showing a saved answer while AI is busy.\n\n' + fallback.text;
+        finish(fallback);
       }
-
-      // 3. Rate-limited (429) or APIs down (503) -> fall back to local matcher (with follow-up memory).
-      const prevEntry =
-        FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current
-          ? KB.find((item) => item.id === lastTopicIdRef.current)
-          : null;
-      const fallbackMsg = prevEntry?.moreDetails
-        ? formatEntryReply(prevEntry, { detailed: true })
-        : entry
-          ? formatEntryReply(entry)
-          : getFallbackReply();
-      if (entry) lastTopicIdRef.current = entry.id;
-      const notice =
-        res.status === 429
-          ? `${data?.error || 'Rate limit reached.'}\n\n${fallbackMsg.text}`
-          : fallbackMsg.text;
-      setMessages((prev) => [
-        ...prev,
-        { from: 'bot', ...fallbackMsg, text: notice, source: 'instant' },
-      ]);
     } catch {
-      const prevEntry =
-        FOLLOW_UP_MORE_RE.test(text) && lastTopicIdRef.current
-          ? KB.find((item) => item.id === lastTopicIdRef.current)
-          : null;
-      const fallbackMsg = prevEntry?.moreDetails
-        ? formatEntryReply(prevEntry, { detailed: true })
-        : entry
-          ? formatEntryReply(entry)
-          : getFallbackReply();
-      if (entry) lastTopicIdRef.current = entry.id;
-      setMessages((prev) => [...prev, { from: 'bot', ...fallbackMsg }]);
-    } finally {
-      setTyping(false);
+      if (!request.signal.aborted) finish(localReply());
     }
   };
 
-  const canSend = input.trim().length > 0 && !typing;
+  const canSend = input.trim().length > 0 && !typing && !cooldownUntil;
 
   return (
     <>
       {/* ── Trigger button ── */}
       <motion.button
+        ref={triggerRef}
+        aria-expanded={open}
+        aria-controls={open ? "portfolio-chat" : undefined}
         onClick={() => setOpen((v) => !v)}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className="fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[90] w-14 h-14 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center text-xl transition-colors duration-200 cursor-pointer"
+        className="portfolio-assistant-toggle fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[90] w-14 h-14 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center text-xl transition-colors duration-200 cursor-pointer"
         aria-label={open ? 'Close portfolio assistant' : 'Open portfolio assistant'}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -696,42 +723,40 @@ export default function ChatBot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="fixed z-[89] bg-white/95 dark:bg-[#0e0e12]/92 backdrop-blur-2xl border border-zinc-200/80 dark:border-white/10 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_24px_64px_rgba(0,0,0,0.55)] flex flex-col overflow-hidden transition-colors duration-300
-              bottom-36 left-3 right-3
-              sm:bottom-24 sm:right-5 sm:left-auto sm:w-[380px]
-              max-h-[65vh] sm:max-h-[520px]"
+            id="portfolio-chat"
+            className="chat-panel"
           >
-            {/* Header */}
-            <div className="flex items-center gap-3 px-4 py-3.5 bg-zinc-900/95 dark:bg-white/[0.03] border-b border-zinc-800 dark:border-white/10 flex-shrink-0 backdrop-blur-md">
-              <div className="w-9 h-9 rounded-full bg-zinc-800 dark:bg-white/10 border border-zinc-700 dark:border-white/10 flex items-center justify-center flex-shrink-0">
-                <FaRobot className="text-[#E67E22]" size={15} />
+            <header className="chat-heading">
+              <img src="/likhith.webp" width="39" height="39" alt="" />
+              <div>
+                <h3>Ask about Likhith</h3>
+                <p>AI portfolio assistant</p>
               </div>
-              <div className="flex-1 min-w-0">
-                <h4 className="font-extrabold text-white text-sm leading-tight">Portfolio Assistant</h4>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 flex-shrink-0 animate-pulse" />
-                  <p className="text-[10px] text-zinc-400 font-semibold">Instant + AI Hybrid · Guardrailed</p>
+              {!welcome && <button onClick={resetChat} aria-label="Reset chat" title="Start over"><FiRotateCcw /></button>}
+              <button onClick={() => { setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }} aria-label="Close chat"><FiX /></button>
+            </header>
+            <div ref={logRef} role="log" aria-label="Conversation" className="chat-log">
+              {welcome && (
+                <div className="chat-greeting">
+                  <h4>What would you like to know<span>?</span></h4>
+                  <p>Explore Kami Likhith’s portfolio or ask your own question.</p>
+                  <div className="chat-suggestions-title">
+                    <span>Suggested questions</span>
+                    <button type="button" onClick={() => setStarters(choosePrompts)}><FiShuffle /> Shuffle</button>
+                  </div>
+                  <div className="chat-prompts">
+                    {starters.map(({icon: Icon, label, topic}) => (
+                      <button key={topic} onClick={() => send(label, { fromChip: true, topic })}>
+                        <Icon />{label}<FiArrowUpRight />
+                      </button>
+                    ))}
+                  </div>
+                  <div className="chat-shortcuts">
+                    <a href="/resume.pdf" target="_blank" rel="noreferrer"><FiFileText /> Résumé</a>
+                    <button onClick={() => handleAction('contact')}><FiMail /> Contact Likhith</button>
+                  </div>
                 </div>
-              </div>
-              <button
-                onClick={resetChat}
-                aria-label="Reset chat"
-                title="Reset chat"
-                className="w-7 h-7 rounded-full bg-zinc-800 dark:bg-white/10 hover:bg-zinc-700 dark:hover:bg-white/20 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 flex-shrink-0 cursor-pointer"
-              >
-                <FaRedo size={10} />
-              </button>
-              <button
-                onClick={() => setOpen(false)}
-                aria-label="Close chat"
-                className="w-7 h-7 rounded-full bg-zinc-800 dark:bg-white/10 hover:bg-zinc-700 dark:hover:bg-white/20 flex items-center justify-center text-zinc-400 hover:text-white transition-all active:scale-95 flex-shrink-0 cursor-pointer"
-              >
-                <FaTimes size={11} />
-              </button>
-            </div>
-
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-zinc-50/60 dark:bg-[#0a0a0c]/80">
+              )}
               {messages.map((msg, i) => {
                 const isLastBot = msg.from === 'bot' && i === messages.length - 1;
                 return (
@@ -742,22 +767,14 @@ export default function ChatBot() {
                       transition={{ duration: 0.22 }}
                       className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
-                      {msg.from === 'bot' && (
-                        <div className="w-6 h-6 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0 mr-2 mt-0.5">
-                          <FaRobot size={9} className="text-[#E67E22]" />
-                        </div>
-                      )}
+
                       <div
-                        className={`max-w-[82%] px-3.5 py-2.5 rounded-2xl text-sm font-medium whitespace-pre-line leading-relaxed shadow-sm ${
-                          msg.from === 'user'
-                            ? 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded-br-sm'
-                            : 'bg-white dark:bg-[#18181c] text-zinc-800 dark:text-zinc-200 border border-zinc-200/60 dark:border-white/5 rounded-bl-sm'
-                        }`}
+                        className={msg.from === 'user' ? 'chat-question' : 'chat-answer'}
                       >
                         {msg.from === 'bot' ? formatText(msg.text) : msg.text}
-                        {msg.from === 'bot' && msg.source === 'ai' && (
+                        {msg.from === 'bot' && (
                           <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
-                            <span>AI reply</span>
+                            <span>{msg.source === 'ai' ? 'AI reply' : 'Portfolio'}</span>
                             <button
                               type="button"
                               onClick={() => copyReply(msg.text, i)}
@@ -773,8 +790,8 @@ export default function ChatBot() {
                     </motion.div>
 
                     {/* Quick actions (Resume / Contact / Copy Email) */}
-                    {msg.from === 'bot' && msg.actions?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 pl-8">
+                    {isLastBot && msg.actions?.length > 0 && (
+                      <div className="chat-actions flex flex-wrap gap-1.5">
                         {msg.actions.map((action, idx) => (
                           <button
                             key={idx}
@@ -800,7 +817,7 @@ export default function ChatBot() {
                         initial={{ opacity: 0, y: 4 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.12 }}
-                        className="flex flex-wrap gap-1.5 pl-8 justify-start"
+                        className="chat-followups flex flex-wrap gap-1.5 justify-start"
                       >
                         {msg.followUps.map((chip, idx) => (
                           <button
@@ -818,11 +835,8 @@ export default function ChatBot() {
               })}
 
               {typing && (
-                <div className="flex items-end gap-2">
-                  <div className="w-6 h-6 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0">
-                    <FaRobot size={9} className="text-[#E67E22]" />
-                  </div>
-                  <div className="bg-white dark:bg-[#18181c] border border-zinc-200/60 dark:border-white/5 px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5 shadow-sm">
+                <div aria-label="Preparing reply" className="chat-answer">
+                  <div className="flex gap-1.5 py-2">
                     {[0, 150, 300].map((delay) => (
                       <span
                         key={delay}
@@ -833,42 +847,19 @@ export default function ChatBot() {
                   </div>
                 </div>
               )}
-              <div ref={endRef} />
             </div>
-
-            {/* Input */}
-            <div className="flex items-center gap-2 p-3 border-t border-zinc-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0e0e12]/95 backdrop-blur-md flex-shrink-0">
+            <form className="chat-composer" onSubmit={e => { e.preventDefault(); if (canSend) send(); }}>
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 maxLength={MAX_INPUT_LEN}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    send();
-                  }
-                }}
-                placeholder="Ask about projects, skills..."
+                placeholder="Ask about Likhith’s work…"
                 aria-label="Message portfolio assistant"
-                className="flex-1 bg-zinc-100 dark:bg-white/[0.05] text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 rounded-full px-4 py-2.5 text-sm font-medium outline-none focus:ring-2 focus:ring-[#E67E22]/30 transition-all border border-transparent dark:border-white/5"
               />
-              <motion.button
-                onClick={() => send()}
-                disabled={!canSend}
-                aria-label="Send message"
-                whileHover={canSend ? { scale: 1.07 } : undefined}
-                whileTap={canSend ? { scale: 0.93 } : undefined}
-                className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-                  canSend
-                    ? 'bg-[#E67E22] text-white shadow-[0_4px_16px_rgba(230,126,34,0.35)] hover:bg-[#d35400] cursor-pointer'
-                    : 'bg-zinc-200 dark:bg-white/10 text-zinc-400 cursor-not-allowed'
-                }`}
-              >
-                <FaPaperPlane size={12} />
-              </motion.button>
-            </div>
+              <button type="submit" disabled={!canSend} aria-label="Send message"><FiArrowUp /></button>
+            </form>
           </motion.div>
         )}
       </AnimatePresence>

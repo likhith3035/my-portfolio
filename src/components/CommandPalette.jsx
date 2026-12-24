@@ -1,3 +1,4 @@
+import { DATAVALLEY_CREDENTIAL } from '../data/experience';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -337,7 +338,7 @@ export default function CommandPalette({
       category: 'Project',
       categoryColor: 'bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30',
       title: 'SV Care Diagnostics — Pathology Lab Platform',
-      desc: '🏥 Live Production Client · ISO 9001:2015 lab with 100+ tests, ₹0 home collection & WhatsApp dispatch',
+      desc: '🏥 Clinical lab booking in Telugu and English with WhatsApp support',
       keywords: ['svcare', 'sv care', 'diagnostics', 'laboratory', 'pathology', 'blood test', 'lab', 'client', 'health', 'whatsapp', 'srikalahasti', 'production', 'nextjs', 'typescript'],
       icon: <span className="text-base">🏥</span>,
       action: () => {
@@ -371,6 +372,20 @@ export default function CommandPalette({
       action: () => {
         onClose();
         scrollToSection('projects');
+      },
+    },
+    {
+      id: 'proj-kiosk',
+      group: 'Projects',
+      category: 'GitHub',
+      categoryColor: 'text-teal-500',
+      title: 'Kiosk Vision',
+      desc: 'Accessible AI shopping kiosk · Open GitHub repository',
+      keywords: ['kiosk', 'vision', 'shopping', 'gesture', 'voice', 'ocr'],
+      icon: <FaBriefcase />,
+      action: () => {
+        onClose();
+        window.open('https://github.com/likhith3035/Kiosk-vision', '_blank', 'noopener,noreferrer');
       },
     },
     {
@@ -515,6 +530,20 @@ export default function CommandPalette({
           skills: ['Computer Vision', 'Offline-First Systems', 'UPI Payment Integration', 'React'],
           linkedin: 'https://www.linkedin.com/posts/likhith-kami_hackathon-firsthackathon-srmap-activity-7444771009104310272-0Y6c?utm_source=share&utm_medium=member_desktop&rcm=ACoAAEyrC1ABnYUHdqnsIRVPSFRg3luVpPC7hJo',
         });
+      },
+    },
+    {
+      id: 'exp-datavalley',
+      group: 'Experience',
+      category: 'Work History',
+      categoryColor: 'text-blue-500',
+      title: 'Data Science with AI Intern — Datavalley India',
+      desc: DATAVALLEY_CREDENTIAL.standing,
+      keywords: ['internship', 'datavalley', 'apsche', 'machine learning', 'deep learning', 'ai'],
+      icon: <FaBriefcase />,
+      action: () => {
+        onClose();
+        window.__openCredentialModal?.(DATAVALLEY_CREDENTIAL);
       },
     },
     {

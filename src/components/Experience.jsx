@@ -17,7 +17,7 @@ import {
 } from 'react-icons/fa';
 import { sound } from '../utils/sound';
 import GlintCard from './GlintCard';
-import { BULLETS, SUPRAJA_CREDENTIAL, ACHIEVEMENTS } from '../data/experience';
+import { BULLETS, DATAVALLEY_CREDENTIAL, SUPRAJA_CREDENTIAL, ACHIEVEMENTS } from '../data/experience';
 
 function Confetti() {
   const colors = ['#E67E22', '#FBD249', '#14B8A6', '#A855F7', '#ffffff'];
@@ -132,7 +132,7 @@ function AchievementGlintCard({ a, i }) {
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400 hover:text-[var(--accent)] text-xs font-bold transition-colors"
             >
-              <FaExternalLinkAlt size={9} /> Live App
+              <FaExternalLinkAlt size={9} /> {a.link.startsWith('https://github.com/') ? 'GitHub' : 'Live App'}
             </a>
           )}
           {a.linkedin && (
@@ -176,11 +176,24 @@ export default function Experience() {
           <h2 className="section-heading">Work & Recognition</h2>
           <div className="w-12 h-1 bg-[var(--accent)] rounded-full mx-auto mt-3" />
           <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium max-w-xl mx-auto pt-1">
-            Hands-on cybersecurity industry experience and national hackathon achievements.
+            Internships in AI and cybersecurity, alongside national hackathon projects.
           </p>
         </motion.div>
 
-        {/* ═══════════════ INTERNSHIP SHOWCASE CARD ═══════════════ */}
+        <GlintCard className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#121216] max-w-4xl mx-auto">
+          <article className="p-6 md:p-10 border-t-4 border-[var(--accent)]">
+            <div className="flex flex-wrap gap-2 mb-4">
+              <span className="tag">{DATAVALLEY_CREDENTIAL.standing}</span>
+              <span className="tag">APSCHE</span>
+            </div>
+            <h3 className="text-2xl md:text-3xl font-extrabold tracking-tight">{DATAVALLEY_CREDENTIAL.title}</h3>
+            <p className="text-lg font-bold text-[var(--accent)] mt-1">{DATAVALLEY_CREDENTIAL.org}</p>
+            <p className="text-zinc-600 dark:text-zinc-300 mt-5 leading-relaxed">{DATAVALLEY_CREDENTIAL.desc}</p>
+            <div className="flex flex-wrap gap-2 mt-6">
+              {DATAVALLEY_CREDENTIAL.skills.map(skill => <span key={skill} className="tag">{skill}</span>)}
+            </div>
+          </article>
+        </GlintCard>
         <GlintCard className="border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-[#121216]/90 backdrop-blur-xl max-w-4xl mx-auto shadow-xl">
           {/* Animated Glowing Top Bar */}
           <div className="h-1.5 w-full bg-gradient-to-r from-[#E67E22] via-[#f5a623] to-[#E67E22]/40 animate-shimmer" />

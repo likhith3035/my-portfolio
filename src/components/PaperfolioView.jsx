@@ -1,3 +1,9 @@
+import '@fontsource/caveat/latin-700.css';
+import '@fontsource/fraunces/latin-700.css';
+import './paperfolio.css';
+import { FiArrowRight, FiArrowLeft, FiMapPin, FiLayers, FiMail, FiArrowUpRight } from 'react-icons/fi';
+import { createPortal } from 'react-dom';
+import { useReducedMotion } from 'framer-motion';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -7,12 +13,11 @@ import {
   FaExternalLinkAlt,
   FaDownload,
   FaEnvelope,
-  FaLayerGroup,
   FaVolumeUp,
   FaVolumeMute,
 } from 'react-icons/fa';
 import { PROJECTS } from '../data/projects';
-import { ACHIEVEMENTS, SUPRAJA_CREDENTIAL } from '../data/experience';
+import { ACHIEVEMENTS, DATAVALLEY_CREDENTIAL, SUPRAJA_CREDENTIAL } from '../data/experience';
 import { sound } from '../utils/sound';
 
 const RECEIPT_ROWS = [
@@ -98,9 +103,11 @@ function PolaroidStack({ project }) {
   const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
-    setIdx(0);
-    setZoomed(false);
-  }, [project.id]);
+    if (!zoomed) return;
+    const close = e => { if (e.key === 'Escape') setZoomed(false); };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [zoomed]);
 
   if (images.length === 0) return null;
 
@@ -180,10 +187,10 @@ function PolaroidStack({ project }) {
         </div>
       </div>
 
-      {/* Polaroid Lightbox Zoom */}
+      {createPortal(
       <AnimatePresence>
         {zoomed && (
-          <motion.div
+          <motion.div role="dialog" aria-modal="true" aria-label="Project screenshot"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -215,7 +222,7 @@ function PolaroidStack({ project }) {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 }
@@ -247,6 +254,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [direction, setDirection] = useState(1);
   const [soundOn, setSoundOn] = useState(sound.enabled);
+  const reduced = useReducedMotion();
   const total = cards.length;
   const activeCard = cards[currentIdx];
 
@@ -258,6 +266,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
       sound.paperFlip(dir);
       setDirection(dir);
       setCurrentIdx(clamped);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     },
     [currentIdx, total]
   );
@@ -281,18 +290,18 @@ export default function PaperfolioView({ onSwitchToModern }) {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (document.querySelector('[role="dialog"]') || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(currentIdx + 1);
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(currentIdx - 1);
     };
 
     // Trackpad two-finger swipe (horizontal deltaX or vertical deltaY)
     const onWheel = (e) => {
-      if (e.target.closest('[role="dialog"]')) return;
+      if (e.ctrlKey || document.querySelector('[role="dialog"]') || !e.target.closest('.paper-deck')) return;
       const absX = Math.abs(e.deltaX);
       const absY = Math.abs(e.deltaY);
       const isHorizontal = absX >= absY && absX >= 22;
-      const isVertical = absY > absX && absY >= 28;
+      const isVertical = document.documentElement.scrollHeight <= innerHeight + 1 && absY > absX && absY >= 28;
       if (!isHorizontal && !isVertical) return;
 
       // Prevent browser back/forward gesture on horizontal trackpad swipe
@@ -337,46 +346,17 @@ export default function PaperfolioView({ onSwitchToModern }) {
   }, [currentIdx, goTo, wheelLockRef, twoFingerStartRef]);
 
   return (
-    <div
-      className="min-h-[100dvh] w-full relative overflow-x-hidden flex flex-col items-center justify-start lg:justify-center px-3 sm:px-6 pt-4 sm:pt-12 pb-28 sm:pb-24 text-[#1b2232]"
-      style={{
-        backgroundColor: '#2952ad',
-        backgroundImage:
-          'radial-gradient(ellipse at 25% 18%, rgba(255,255,255,0.16), transparent 55%), radial-gradient(ellipse at 85% 88%, rgba(5,12,35,0.42), transparent 52%), linear-gradient(rgba(255,255,255,0.085) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.085) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.16) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 100% 100%, 24px 24px, 24px 24px, 120px 120px, 120px 120px',
-      }}
-    >
-      {/* Mobile / Tablet Sticky Tab Strip */}
-      <div className="lg:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 mb-7 px-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          type="button"
-          onClick={() => goTo(0)}
-          className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold shadow cursor-pointer flex-shrink-0 ${
-            currentIdx === 0 ? 'bg-[#1b2232] text-white' : 'bg-[#f7f2e7] text-[#1b2232]'
-          }`}
-        >
-          Cover
+    <div className="paper-desk">
+      <header className="paper-tools">
+        <button className="paper-brand" onClick={() => goTo(0)} aria-label="Paperfolio cover">
+          <FiLayers /> Paperfolio
         </button>
-        {STICKY_TABS.map((tab) => {
-          const active = activeCard.section === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => goTo(tab.target)}
-              style={{ backgroundColor: tab.bg }}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono font-bold text-[#1e1b18] shadow cursor-pointer flex-shrink-0 transition-transform ${
-                active ? 'ring-2 ring-white -translate-y-0.5' : 'opacity-85'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Main Stacked Deck Container with real 3D perspective */}
-      <div className="relative w-full max-w-[960px] mx-auto" style={{ perspective: '1400px' }}>
+        <button onClick={toggleSound} aria-label={soundOn ? 'Mute paper sounds' : 'Unmute paper sounds'}>
+          {soundOn ? <FaVolumeUp /> : <FaVolumeMute />}
+        </button>
+        <button onClick={onSwitchToModern}><FiLayers /> Modern view</button>
+      </header>
+      <main className="paper-deck">
         {/* Tight physical deck thickness: real fan of colored paper edges */}
         <div
           aria-hidden="true"
@@ -393,32 +373,15 @@ export default function PaperfolioView({ onSwitchToModern }) {
           className="hidden sm:block absolute inset-0 rounded-[4px] bg-[#fce17a] shadow-md -translate-x-1 translate-y-1.5 rotate-[0.25deg] pointer-events-none"
         />
 
-        {/* Desktop Right-Edge Sticky Index Tabs */}
-        <nav
-          aria-label="Paperfolio sections"
-          className="hidden lg:flex flex-col gap-2.5 absolute -right-[108px] top-10 z-30 w-[114px]"
-        >
-          {STICKY_TABS.map((tab) => {
-            const active = activeCard.section === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => goTo(tab.target)}
-                style={{
-                  backgroundColor: tab.bg,
-                  transform: `rotate(${tab.rotate}) ${active ? 'translateX(8px)' : 'translateX(0px)'}`,
-                }}
-                className={`text-left pl-4 pr-3 py-2 rounded-r-md font-serif italic text-[15px] font-bold text-[#1e1b18] shadow-[4px_6px_14px_rgba(0,0,0,0.28)] border border-black/10 transition-all duration-200 hover:translate-x-2 cursor-pointer ${
-                  active ? 'ring-2 ring-white/90' : 'opacity-95'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+        <nav className="paper-tabs" aria-label="Paperfolio sections">
+          {STICKY_TABS.map(tab => (
+            <button key={tab.id} onClick={() => goTo(tab.target)}
+              aria-current={activeCard.section === tab.id ? 'page' : undefined}
+              style={{ backgroundColor: tab.bg, rotate: tab.rotate }}>
+              {tab.label}
+            </button>
+          ))}
         </nav>
-
         {/* Silver Paperclip */}
         <Paperclip />
 
@@ -444,8 +407,8 @@ export default function PaperfolioView({ onSwitchToModern }) {
               rotateZ: direction >= 0 ? -4.5 : 4.5,
               rotateY: direction >= 0 ? 14 : -14,
             }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-20 rounded-[4px] min-h-[430px] sm:min-h-[520px] p-4 pt-9 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.65)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
+            transition={{ duration: reduced ? 0 : 0.23, ease: [0.22, 1, 0.36, 1] }}
+            className="paper-sheet relative z-20 rounded-[4px] min-h-[430px] sm:min-h-[520px] p-4 pt-9 sm:p-10 md:p-12 shadow-[0_28px_60px_rgba(10,20,50,0.45),inset_0_1px_0_rgba(255,255,255,0.65)] border border-black/10 flex flex-col justify-between overflow-hidden cursor-grab active:cursor-grabbing"
             style={{
               backgroundColor: activeCard.bg,
               backgroundImage: `repeating-linear-gradient(to bottom, transparent, transparent 29px, ${activeCard.lineColor} 30px)`,
@@ -475,7 +438,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
             {/* Subtle real paper fiber grain overlay */}
             <svg
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06] mix-blend-multiply z-0"
+              className="pointer-events-none absolute inset-0 w-full h-full opacity-[0.15] mix-blend-multiply z-0"
             >
               <filter id="paperGrain">
                 <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
@@ -483,89 +446,39 @@ export default function PaperfolioView({ onSwitchToModern }) {
               </filter>
               <rect width="100%" height="100%" filter="url(#paperGrain)" />
             </svg>
-            {/* Card Top Bar */}
-            <div className="relative z-10 flex items-center justify-between gap-2 mb-4 sm:mb-6">
-              <div className="font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#1b2232]/70 font-bold truncate max-w-[46%] sm:max-w-none">
-                {activeCard.id === 'cover'
-                  ? '[ SRIKALAHASTI, IN ]'
-                  : activeCard.project
-                    ? `${String(activeCard.projectIndex).padStart(2, '0')}/${String(PROJECTS.length).padStart(2, '0')} · ${activeCard.project.categories[0]}`
-                    : `[ ${activeCard.section.toUpperCase()} ]`}
-              </div>
-
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.click();
-                    onSwitchToModern();
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-[3px] border border-[#1b2232]/30 bg-white/80 hover:bg-white text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider text-[#1b2232] transition-colors cursor-pointer"
-                >
-                  <FaLayerGroup size={9} />
-                  <span>Modern</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.click();
-                    window.__openContactModal?.();
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-[3px] bg-[#1b2232] text-[#f7f2e7] hover:bg-[#E67E22] text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  <span>Email →</span>
-                </button>
-              </div>
+            <div className="paper-heading">
+              <span>{activeCard.project ? activeCard.project.categories[0] :
+                activeCard.id === 'cover' ? 'Developer portfolio' : activeCard.section}</span>
+              <button onClick={() => window.__openContactModal?.()}><FiMail /> Get in touch</button>
             </div>
-
-            {/* ── Card Content Switch ── */}
             <div className="flex-1 flex flex-col justify-center">
-              {/* COVER CARD */}
               {activeCard.id === 'cover' && (
-                <div className="flex flex-col items-center text-center py-6 sm:py-10 space-y-6 relative">
-                  <div className="relative inline-block">
-                    <h1
-                      className="text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-[#142552] leading-[0.95]"
-                      style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
-                    >
-                      Kami
-                      <br />
-                      Likhith
+                <div className="paper-cover">
+                  <div className="paper-intro">
+                    <p>Hey, I’m</p>
+                    <h1>Kami{' '}<br />Likhith
+                      <svg viewBox="0 0 300 20" aria-hidden="true">
+                        <path d="M4 15 Q127 -4 296 8 Q178 5 65 17" />
+                      </svg>
                     </h1>
-                    <span className="absolute -top-2 -right-7 sm:-right-10 text-4xl sm:text-6xl font-black text-[#e65120] select-none">
-                      *
-                    </span>
                   </div>
-
-                  <div className="flex items-center gap-4 text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#1b2232]/80">
-                    <span className="w-8 sm:w-12 h-px bg-[#1b2232]/40" />
-                    <span>Mobile · AI · Full-Stack</span>
-                    <span className="w-8 sm:w-12 h-px bg-[#1b2232]/40" />
+                  <figure className="paper-photo">
+                    <img draggable="false" src="/likhith.webp" alt="Kami Likhith" />
+                    <figcaption><FiMapPin /> Srikalahasti, India</figcaption>
+                    <svg className="paper-rays" viewBox="0 0 65 65" aria-hidden="true">
+                      <path d="M6 31 L12 4 M21 39 L47 11 M28 54 L61 45" />
+                    </svg>
+                    <svg className="paper-arrow" viewBox="0 0 115 90" aria-hidden="true">
+                      <path d="M4 78 C50 92 95 31 55 36 C18 42 63 78 105 9 M83 13 L106 7 L109 30" />
+                    </svg>
+                  </figure>
+                  <div className="paper-bio">
+                    <p>I build mobile apps, AI tools and full-stack web experiences.</p>
+                    <div>
+                      <button onClick={() => goTo(2)}>View projects <FiArrowRight /></button>
+                      <button onClick={() => window.__openResumeModal?.()}>Résumé <FiArrowUpRight /></button>
+                    </div>
                   </div>
-
-                  <p className="text-xs sm:text-sm font-mono text-[#1b2232]/75 max-w-md">
-                    Creator of AuraMusic (v3.5.0, 150+ downloads), SV Care Diagnostics & CampusIQ.
-                  </p>
-
-                  {/* Circular Rubber Stamp */}
-                  <div className="hidden sm:flex absolute bottom-0 left-2 w-24 h-24 rounded-full border-2 border-dashed border-[#1e3a8a]/70 text-[#1e3a8a] items-center justify-center text-center rotate-[-12deg] opacity-80 select-none pointer-events-none">
-                    <span className="font-mono text-[9px] font-bold uppercase leading-tight tracking-wider">
-                      ★ NBKRIST ★
-                      <br />
-                      K. LIKHITH
-                      <br />
-                      DEV · 2026
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => goTo(1)}
-                    className="mt-2 inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-[#1b2232] hover:text-[#e65120] transition-colors cursor-pointer"
-                  >
-                    <span>Flip to explore</span>
-                    <FaChevronRight size={10} />
-                  </button>
                 </div>
               )}
 
@@ -676,40 +589,19 @@ export default function PaperfolioView({ onSwitchToModern }) {
                 </div>
               )}
 
-              {/* PROJECT INDEX CARD */}
               {activeCard.id === 'project-index' && (
-                <div className="flex flex-col items-center text-center space-y-8 py-4">
-                  <div className="relative inline-block">
-                    <h2
-                      className="text-5xl sm:text-6xl md:text-7xl font-bold text-[#142552] leading-none"
-                      style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
-                    >
-                      Project
-                      <br />
-                      index
-                    </h2>
-                    <span className="absolute -top-1 -right-7 text-4xl sm:text-5xl font-black text-[#e65120]">
-                      *
-                    </span>
-                  </div>
-
-                  {/* Dymo Label-Maker Project Buttons */}
-                  <div className="flex flex-wrap justify-center gap-2.5 max-w-2xl">
-                    {PROJECTS.map((proj, i) => (
-                      <button
-                        key={proj.id}
-                        type="button"
-                        onClick={() => goTo(3 + i)}
-                        className="px-3.5 py-2 bg-[#14171f] text-white font-mono text-[11px] font-bold uppercase tracking-wider rounded-[2px] shadow-[0_4px_10px_rgba(0,0,0,0.25)] hover:bg-[#e65120] hover:-translate-y-0.5 transition-all cursor-pointer"
-                        style={{ transform: `rotate(${i % 2 === 0 ? -1 : 1}deg)` }}
-                      >
-                        {String(i + 1).padStart(2, '0')}. {proj.title}
+                <div className="paper-index">
+                  <h2>Selected projects</h2>
+                  <div>
+                    {PROJECTS.map((project, i) => (
+                      <button key={project.id} onClick={() => goTo(i + 3)}>
+                        <small>0{i+1}</small>
+                        <img src={project.coverImage} alt="" draggable="false" />
+                        {project.title}
+                        <FiArrowRight />
                       </button>
                     ))}
                   </div>
-                  <p className="font-mono text-[11px] text-[#1b2232]/70 uppercase tracking-wider">
-                    Tap any label to jump straight to that project card
-                  </p>
                 </div>
               )}
 
@@ -826,9 +718,14 @@ export default function PaperfolioView({ onSwitchToModern }) {
                     className="text-4xl sm:text-5xl font-bold text-[#142552]"
                     style={{ fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
                   >
-                    Achievements
+                    Work & awards
                   </h2>
                   <div className="divide-y divide-[#1b2232]/20">
+                    <div className="py-3">
+                      <div className="font-mono text-[10px] uppercase tracking-wider font-bold text-[#a33917]">{DATAVALLEY_CREDENTIAL.standing}</div>
+                      <div className="text-base sm:text-lg font-bold text-[#142552]">{DATAVALLEY_CREDENTIAL.title} · {DATAVALLEY_CREDENTIAL.org}</div>
+                      <p className="text-xs text-[#1b2232]/80 mt-0.5">{DATAVALLEY_CREDENTIAL.desc}</p>
+                    </div>
                     <div className="py-3">
                       <div className="font-mono text-[10px] uppercase tracking-wider font-bold text-[#e65120]">
                         Jun – Jul 2025 · On-Site Internship
@@ -950,64 +847,20 @@ export default function PaperfolioView({ onSwitchToModern }) {
               )}
             </div>
 
-            {/* Card Bottom Navigation */}
-            <div className="flex items-center justify-between pt-5 mt-4 border-t border-black/10">
-              <button
-                type="button"
-                onClick={() => goTo(currentIdx - 1)}
-                disabled={currentIdx === 0}
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#1b2232] disabled:opacity-30 hover:text-[#e65120] transition-colors cursor-pointer disabled:cursor-not-allowed"
-              >
-                <FaChevronLeft size={10} />
-                <span>Prev</span>
+            <footer className="paper-footer">
+              <button disabled={!currentIdx} onClick={() => goTo(currentIdx - 1)}><FiArrowLeft /> Prev</button>
+              <div>
+                <span aria-live="polite">{String(currentIdx+1).padStart(2,'0')} / {total}</span>
+                <input type="range" min={0} max={total-1} value={currentIdx}
+                  aria-label="Jump to portfolio card" onChange={e => goTo(Number(e.target.value))} />
+              </div>
+              <button onClick={() => goTo(currentIdx === total - 1 ? 0 : currentIdx + 1)}>
+                {currentIdx === total - 1 ? 'Cover' : 'Next'} <FiArrowRight />
               </button>
-
-              <span className="font-mono text-[11px] font-bold text-[#1b2232]/65">
-                {String(currentIdx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => goTo(currentIdx + 1)}
-                disabled={currentIdx === total - 1}
-                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#1b2232] disabled:opacity-30 hover:text-[#e65120] transition-colors cursor-pointer disabled:cursor-not-allowed"
-              >
-                <span>Next</span>
-                <FaChevronRight size={10} />
-              </button>
-            </div>
+            </footer>
           </motion.section>
         </AnimatePresence>
-      </div>
-
-      {/* Bottom Slim Progress Scrubber + Sound Toggle (Left-shifted on mobile to clear ChatBot FAB) */}
-      <div className="fixed bottom-4 left-3 sm:left-1/2 sm:-translate-x-1/2 z-40 flex items-center gap-2.5 sm:gap-3 px-3 sm:px-4 py-2 rounded-full bg-[#142552]/85 backdrop-blur-md border border-white/15 shadow-lg">
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-label={soundOn ? 'Mute paper sounds' : 'Unmute paper sounds'}
-          title={soundOn ? 'Paper sound ON' : 'Paper sound OFF'}
-          className="text-white/85 hover:text-[#fde047] transition-colors cursor-pointer"
-        >
-          {soundOn ? <FaVolumeUp size={12} /> : <FaVolumeMute size={12} />}
-        </button>
-        <span className="w-px h-3.5 bg-white/20" aria-hidden="true" />
-        <span className="font-mono text-[10px] font-bold text-white/85">
-          {String(currentIdx + 1).padStart(2, '0')}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={total - 1}
-          value={currentIdx}
-          onChange={(e) => goTo(Number(e.target.value))}
-          aria-label="Jump to portfolio card"
-          className="w-24 sm:w-52 accent-[#f7f2e7] cursor-pointer"
-        />
-        <span className="font-mono text-[10px] font-bold text-white/85">
-          {String(total).padStart(2, '0')}
-        </span>
-      </div>
+      </main>
     </div>
   );
 }

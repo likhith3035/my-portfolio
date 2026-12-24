@@ -188,7 +188,7 @@ export default function CredentialModal({ isOpen, credential, onClose }) {
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-extrabold text-xs border border-zinc-200 dark:border-zinc-700 transition-all hover:scale-105 active:scale-95"
                   >
                     <FaExternalLinkAlt size={11} />
-                    <span>Live Project Demo ↗</span>
+                    <span>{credential.link.startsWith('https://github.com/') ? 'View code on GitHub' : 'Live Project Demo'} ↗</span>
                   </a>
                 )}
               </div>

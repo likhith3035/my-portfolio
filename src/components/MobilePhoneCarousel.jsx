@@ -1,3 +1,4 @@
+import { previewProps } from '../utils/previews';
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaChevronLeft, FaChevronRight, FaExpand } from 'react-icons/fa';
@@ -68,6 +69,7 @@ export default function MobilePhoneCarousel({ project, onOpenGallery }) {
             className="absolute left-5 sm:left-7 top-9 sm:top-10 w-[132px] sm:w-[164px] aspect-[9/19.5] rounded-[22px] sm:rounded-[26px] border-2 border-zinc-300 dark:border-zinc-800 bg-zinc-950 shadow-lg overflow-hidden -rotate-6 opacity-65 hover:opacity-95 hover:-rotate-3 transition-all duration-300 cursor-pointer"
           >
             <img
+              loading="lazy" decoding="async" {...previewProps(prevScreen.src, '205px')}
               src={prevScreen.src}
               alt={prevScreen.title}
               draggable={false}
@@ -85,6 +87,7 @@ export default function MobilePhoneCarousel({ project, onOpenGallery }) {
             className="absolute right-5 sm:right-7 top-9 sm:top-10 w-[132px] sm:w-[164px] aspect-[9/19.5] rounded-[22px] sm:rounded-[26px] border-2 border-zinc-300 dark:border-zinc-800 bg-zinc-950 shadow-lg overflow-hidden rotate-6 opacity-65 hover:opacity-95 hover:rotate-3 transition-all duration-300 cursor-pointer"
           >
             <img
+              loading="lazy" decoding="async" {...previewProps(nextScreen.src, '205px')}
               src={nextScreen.src}
               alt={nextScreen.title}
               draggable={false}
@@ -110,6 +113,7 @@ export default function MobilePhoneCarousel({ project, onOpenGallery }) {
           <AnimatePresence mode="wait" initial={false}>
             <motion.img
               key={current.src}
+              loading="lazy" decoding="async" {...previewProps(current.src, '205px')}
               src={current.src}
               alt={current.title}
               draggable={false}

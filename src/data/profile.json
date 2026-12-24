@@ -1,0 +1,82 @@
+[
+  {
+    "@type": "WebSite",
+    "@id": "https://devlikhith.vercel.app/#website",
+    "name": "Kami Likhith Portfolio",
+    "url": "https://devlikhith.vercel.app/",
+    "inLanguage": "en",
+    "description": "Kami Likhith, mobile app developer and forward deployed engineer. Explore Android apps built with Kotlin, full-stack React websites and AI tools.",
+    "author": {
+      "@id": "https://devlikhith.vercel.app/#person"
+    }
+  },
+  {
+    "@type": "ProfilePage",
+    "@id": "https://devlikhith.vercel.app/#profilepage",
+    "url": "https://devlikhith.vercel.app/",
+    "name": "Kami Likhith | Mobile App Developer & Forward Deployed Engineer",
+    "isPartOf": {
+      "@id": "https://devlikhith.vercel.app/#website"
+    },
+    "mainEntity": {
+      "@id": "https://devlikhith.vercel.app/#person"
+    }
+  },
+  {
+    "@type": "Person",
+    "@id": "https://devlikhith.vercel.app/#person",
+    "name": "Kami Likhith",
+    "image": "https://devlikhith.vercel.app/likhith.webp",
+    "alternateName": [
+      "K Likhith",
+      "kamilikhith",
+      "lucky__likhith",
+      "K. Likhith"
+    ],
+    "url": "https://devlikhith.vercel.app/",
+    "jobTitle": [
+      "Mobile App Developer",
+      "Forward Deployed Engineer",
+      "Full-Stack Developer",
+      "AI Developer"
+    ],
+    "description": "B.Tech AI & Data Science student at NBKRIST. Building native Android & multiplatform mobile apps (Kotlin, Jetpack Compose, AuraMusic), full-stack web platforms (React, Next.js), Go WebSocket backends, and applied AI tools.",
+    "email": "kamilikhith@gmail.com",
+    "telephone": "+918885426155",
+    "sameAs": [
+      "https://github.com/likhith3035",
+      "https://linkedin.com/in/likhith-kami",
+      "https://www.instagram.com/lucky__likhith/"
+    ],
+    "knowsAbout": [
+      "Mobile App Development",
+      "Android Development",
+      "Kotlin",
+      "Jetpack Compose",
+      "Compose Multiplatform",
+      "Media3 / ExoPlayer",
+      "Audio DSP",
+      "Full Stack Development",
+      "React",
+      "Next.js",
+      "Go",
+      "WebSockets",
+      "Python",
+      "Firebase",
+      "Supabase",
+      "AI Development",
+      "AI & Data Science",
+      "RAG Systems",
+      "LangChain",
+      "Machine Learning",
+      "Cybersecurity",
+      "AES-256 Encryption",
+      "WebRTC"
+    ],
+    "affiliation": {
+      "@type": "EducationalOrganization",
+      "name": "NBKRIST",
+      "url": "https://www.nbkrist.org/"
+    }
+  }
+]

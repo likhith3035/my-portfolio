@@ -1,3 +1,4 @@
+import { previewProps } from '../utils/previews';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -69,7 +70,7 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-              Featured Flagship
+              Music player
             </span>
             <span className="text-zinc-300 dark:text-zinc-700">·</span>
             <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
@@ -82,20 +83,18 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
               {project.title}
             </h3>
             <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed">
-              Cross-platform music player across Android, Desktop, and Android TV with Dual-Deck DJ
-              Mode, clock-synced Listen Together rooms, 0ms offline bilingual lyrics, and USB DAC
-              audio output.
+              Listeners can mix two tracks, follow bilingual lyrics offline and listen together in synced rooms. I built the player for Android, desktop and Android TV with Kotlin Multiplatform.
             </p>
           </div>
 
           {/* Hairline stat row (no nested boxes) */}
-          <div className="grid grid-cols-3 divide-x divide-zinc-200 dark:divide-zinc-800 py-3 border-y border-zinc-200 dark:border-zinc-800">
+          <div className="grid gap-3 sm:gap-0 sm:grid-cols-3 sm:divide-x divide-zinc-200 dark:divide-zinc-800 py-3 border-y border-zinc-200 dark:border-zinc-800">
             {project.impactMetrics?.map((m, i) => (
-              <div key={i} className={i === 0 ? 'pr-3' : 'px-3'}>
+              <div key={i} className={'flex justify-between items-center sm:block ' + (i === 0 ? 'sm:pr-3' : 'sm:px-3')}>
                 <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                   {m.label}
                 </div>
-                <div className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white mt-0.5 truncate">
+                <div className="text-xs sm:text-sm font-extrabold text-zinc-900 dark:text-white mt-0.5 break-words">
                   {m.val}
                 </div>
               </div>
@@ -124,7 +123,7 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
                 onClick={() => sound.click()}
                 className="btn-primary text-xs py-2.5 px-5 inline-flex items-center gap-1.5"
               >
-                <span>Open Portal</span>
+                <span>Visit AuraMusic</span>
                 <HiArrowUpRight size={14} />
               </a>
             )}
@@ -197,6 +196,7 @@ function ProjectCard({ project, onOpenGallery, large = false }) {
         }`}
       >
         <img
+          {...previewProps(project.coverImage, large ? '(min-width: 768px) 50vw, 100vw' : '(min-width: 768px) 33vw, 100vw')}
           src={project.coverImage || project.screenshots?.[0]?.src}
           alt={`${project.title} preview`}
           loading="lazy"
@@ -337,8 +337,8 @@ export default function Projects() {
         (p) => p.id === 'studenthub' || p.id === 'secure-vault' || p.id === 'incog-talkk'
       )
     : [];
-  const closingPair = showAllLayout
-    ? gridProjects.filter((p) => p.id === 'dept-ai' || p.id === 'hostel-portal')
+  const closingRow = showAllLayout
+    ? gridProjects.filter((p) => p.id === 'kiosk-vision' || p.id === 'dept-ai' || p.id === 'hostel-portal')
     : [];
 
   const handleOpenGallery = (project, index = 0) => {
@@ -364,7 +364,7 @@ export default function Projects() {
     >
       <div className="container-md space-y-12 md:space-y-14">
         {/* Header + Single Clean Filter Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -372,10 +372,10 @@ export default function Projects() {
             transition={{ duration: 0.5 }}
             className="space-y-2"
           >
-            <p className="section-label">Selected Work</p>
-            <h2 className="section-heading">Projects</h2>
+            <p className="section-label">Portfolio</p>
+            <h2 className="section-heading">Selected projects</h2>
             <p className="text-sm text-zinc-600 dark:text-zinc-400 font-medium max-w-md">
-              Production apps, hackathon builds, and security utilities.
+              My work as a full-stack developer spans mobile apps, AI tools and web platforms.
             </p>
           </motion.div>
 
@@ -386,6 +386,7 @@ export default function Projects() {
               return (
                 <button
                   key={f.label}
+                  aria-pressed={isActive}
                   type="button"
                   onClick={() => {
                     sound.click();
@@ -420,7 +421,7 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* All View: Editorial 1 + 2 + 3 + 2 Balanced Layout (Zero Orphan Slots) */}
+        {/* All View: Editorial 1 + 2 + 3 + 3 Balanced Layout (Zero Orphan Slots) */}
         {showAllLayout ? (
           <div className="space-y-6">
             <FlagshipSpotlight project={auramusic} onOpenGallery={handleOpenGallery} />
@@ -446,8 +447,8 @@ export default function Projects() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {closingPair.map((project) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {closingRow.map((project) => (
                 <ProjectCard
                   key={project.id}
                   project={project}

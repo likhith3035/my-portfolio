@@ -1,3 +1,4 @@
+import { isPaperUrl } from './utils/viewMode';
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -36,26 +37,6 @@ export default function App() {
     }
   });
 
-  const isPaperUrl = () => {
-    try {
-      const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-      const hash = window.location.hash.toLowerCase();
-      const params = new URLSearchParams(window.location.search);
-      return (
-        path === '/paper' ||
-        path === '/papertheme' ||
-        hash === '#paper' ||
-        hash === '#papertheme' ||
-        params.has('paper') ||
-        params.has('papertheme') ||
-        params.get('theme')?.toLowerCase() === 'paper' ||
-        params.get('view')?.toLowerCase() === 'paper'
-      );
-    } catch {
-      return false;
-    }
-  };
-
   const [viewMode, setViewMode] = useState(() => (isPaperUrl() ? 'paper' : 'modern'));
 
   useEffect(() => {
@@ -69,7 +50,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const section = document.getElementById(window.location.hash.slice(1));
+    if (section) section.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [viewMode]);
 
   const switchToModern = () => {
@@ -81,7 +64,6 @@ export default function App() {
 
   useEffect(() => {
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, []);
 
   useEffect(() => {
@@ -125,12 +107,12 @@ export default function App() {
         </Suspense>
       ) : (
         <>
-          <Navbar theme={theme} onToggleTheme={toggleTheme} introFinished={true} />
-          <main>
-            <Hero theme={theme} introFinished={true} />
-            <About />
-            <Experience />
+          <Navbar onToggleTheme={toggleTheme} />
+          <main className="modern-page">
+            <Hero />
             <Projects />
+            <Experience />
+            <About />
             <Support />
           </main>
           <Footer />

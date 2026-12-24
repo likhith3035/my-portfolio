@@ -8,6 +8,7 @@ import {
   FaRobot,
   FaBuilding,
   FaMusic,
+  FaShoppingCart,
 } from 'react-icons/fa';
 
 export const PROJECTS = [
@@ -334,15 +335,15 @@ export const PROJECTS = [
       accent: '#14b8a6',
       glow: 'rgba(20, 184, 166, 0.28)',
     },
-    shortDesc: 'Production web platform built for an ISO 9001:2015 clinical pathology lab in Srikalahasti. Features a 100+ diagnostic test directory, automated doorstep sample booking, doctor prescription photo uploads via WhatsApp, and bilingual Telugu/English support.',
+    shortDesc: 'Production web platform built for an ISO 9001:2015 clinical pathology lab in Srikalahasti. Features a diagnostic test directory, automated doorstep sample booking, doctor prescription photo uploads via WhatsApp, and bilingual Telugu/English support.',
     impactMetrics: [
-      { label: 'Directory', val: '100+ Tests' },
+      { label: 'Languages', val: 'Telugu & English' },
       { label: 'Turnaround', val: 'Same-Day' },
       { label: 'Status', val: 'In Production' },
     ],
     features: [
       'Built and deployed in production for SV Care Health Diagnostics (Srikalahasti, AP).',
-      'Searchable 100+ medical test catalogue with clear pricing (CBC, FBS, HbA1c, Thyroid, Lipid Profile).',
+      'Searchable medical test catalogue with clear pricing (CBC, FBS, HbA1c, Thyroid, Lipid Profile).',
       'Direct WhatsApp booking: upload prescription photos for immediate pricing and sample dispatch coordination.',
       'Doorstep sample collection scheduling across city regions.',
       'Bilingual interface with instantaneous one-tap Telugu (తెలుగు) and English switching.',
@@ -451,6 +452,18 @@ export const PROJECTS = [
     featured: false,
     categories: ['Web', 'Mobile'],
     coverImage: '/projects/incogtalkk-cover.jpg',
+  },
+  {
+    id: 'kiosk-vision',
+    title: 'Kiosk Vision',
+    tagline: 'Accessible self-service shopping',
+    icon: <FaShoppingCart className="text-teal-500" size={22} />,
+    badge: 'SRM AP · Offline-first AI',
+    shortDesc: 'Shoppers can speak a list, scan it or use gestures at this offline-first kiosk.',
+    stack: ['React', 'FastAPI', 'MediaPipe', 'TypeScript', 'Whisper', 'Tesseract', 'MongoDB'],
+    link: 'https://github.com/likhith3035/Kiosk-vision',
+    categories: ['Web', 'AI'],
+    coverImage: '/projects/kiosk-vision.svg',
   },
   {
     id: 'dept-ai',

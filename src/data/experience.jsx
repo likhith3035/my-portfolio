@@ -28,6 +28,17 @@ export const BULLETS = [
   },
 ];
 
+export const DATAVALLEY_CREDENTIAL = {
+  id: 'datavalley-internship',
+  icon: <FaAward size={24} className="text-[var(--accent)]" />,
+  title: 'Data Science with AI Intern',
+  org: 'Datavalley India Pvt. Ltd.',
+  standing: 'Online · 1 May – 30 June 2026',
+  year: '2026',
+  desc: 'Completed a two-month online internship in data science with AI, covering machine learning and deep learning. Datavalley India organized the program in collaboration with APSCHE.',
+  skills: ['Data Science', 'Artificial Intelligence', 'Machine Learning', 'Deep Learning'],
+};
+
 export const SUPRAJA_CREDENTIAL = {
   id: 'supraja-internship',
   icon: <FaShieldAlt size={24} className="text-[#E67E22]" />,
@@ -73,6 +84,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'srm-kiosk',
+    link: 'https://github.com/likhith3035/Kiosk-vision',
     icon: <FaAward size={20} className="text-purple-500" />,
     gradient: 'from-purple-500/15 via-violet-500/8 to-transparent',
     border: 'border-purple-400/40 hover:border-purple-400/80',

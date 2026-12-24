@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { previewProps } from '../utils/previews';
+import { FiArrowRight, FiArrowLeft, FiArrowUpRight } from 'react-icons/fi';
+import { PROJECTS } from '../data/projects';
+import { sound } from '../utils/sound';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   FaDownload,
-  FaCode,
-  FaBrain,
-  FaShieldAlt,
-  FaCloud,
   FaFire,
   FaGraduationCap,
   FaMapMarkerAlt,
@@ -14,14 +14,56 @@ import {
   FaMoon,
   FaCheck,
   FaCube,
-  FaExternalLinkAlt,
-  FaLayerGroup,
 } from 'react-icons/fa';
 import GlintCard from './GlintCard';
 import { EDUCATION } from '../data/education';
 
-/* ─── Interactive Draggable Tech Stack ─── */
+const showcases = [
+  ['auramusic', 'Android, desktop & TV'],
+  ['svcare', 'Clinical lab booking'],
+  ['studenthub', 'Campus platform'],
+  ['campusiq', 'Student analytics'],
+].map(([id, caption]) => ({ ...PROJECTS.find(project => project.id === id), caption }));
+
+function Showcase() {
+  const [index, setIndex] = useState(0);
+  const project = showcases[index];
+  const step = delta => {
+    sound.click();
+    setIndex(i => (i + delta + showcases.length) % showcases.length);
+  };
+
+  return (
+    <aside className="showcase" aria-label="Featured product previews">
+      <a className="showcase-art" href={project.liveLink} target="_blank" rel="noreferrer"
+        aria-label={'Open ' + project.title + ' website'}>
+        <div key={project.id} className="showcase-images">
+          {project.id === 'auramusic' ? (
+            <>
+              <img loading="lazy" decoding="async" className="device rear" {...previewProps(project.screenshots[0].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[0].src} alt="AuraMusic library" />
+              <img loading="lazy" decoding="async" className="device front" {...previewProps(project.screenshots[1].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[1].src} alt="AuraMusic playback screen" />
+            </>
+          ) : (
+            <img loading="lazy" decoding="async" className="showcase-web" {...previewProps(project.coverImage, '(max-width: 760px) 90vw, 450px')} src={project.coverImage} alt={project.title} />
+          )}
+        </div>
+      </a>
+      <div className="showcase-controls">
+        <button aria-label="Previous product" onClick={() => step(-1)}><FiArrowLeft /></button>
+        <div aria-live="polite">
+          <a href={project.liveLink} target="_blank" rel="noreferrer">{project.title} <FiArrowUpRight /></a>
+          <p>{project.caption}</p>
+        </div>
+        <button aria-label="Next product" onClick={() => step(1)}><FiArrowRight /></button>
+      </div>
+    </aside>
+  );
+}
+
+
 const INTERACTIVE_TECH = [
+  { name: 'Kotlin', color: '#A855F7' },
+  { name: 'Go', color: '#38BDF8' },
   { name: 'React', color: '#61DBFB' },
   { name: 'Python', color: '#38BDF8' },
   { name: 'LangChain', color: '#A855F7' },
@@ -43,6 +85,23 @@ const CURRENTLY_LEARNING = [
   'Vector DBs (Pinecone / Chroma)',
   'Rust Systems Programming',
 ];
+
+function SignedName() {
+  const name = useRef(null);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: name, offset: ['start 98%', 'start 67%'] });
+  // Slow briefly as the pen changes direction for the return stroke.
+  const offset = useTransform(scrollYProgress, [0, 0.6, 0.72, 1], [1, 0.39, 0.32, 0]);
+  return (
+    <strong ref={name} className="ink-name">
+      Kami Likhith
+      <motion.svg aria-hidden="true" style={{ '--pen-offset': reducedMotion ? 0 : offset }} viewBox="0 0 148 13" preserveAspectRatio="none">
+        <path pathLength="1"
+          d="M2 8.8 C23 4 52 3.4 73 3.2 S123 1.4 145 4.8 C143 5.7 128 5.5 113 6.1 Q72 7 35 11" />
+      </motion.svg>
+    </strong>
+  );
+}
 
 export default function About() {
   const [openEdu, setOpenEdu] = useState(0);
@@ -99,102 +158,34 @@ export default function About() {
       id="about"
       className="py-20 md:py-32 bg-white dark:bg-[#0B0B0C] border-t border-zinc-100 dark:border-zinc-900 transition-colors duration-300 relative overflow-hidden"
     >
-      {/* ── Background Aurora Ambient Mesh ── */}
-      <div className="aurora-mesh-container">
-        <div className="absolute top-1/4 -left-48 w-[500px] h-[500px] bg-[var(--accent)]/10 rounded-full blur-[120px] animate-aurora-1" />
-        <div className="absolute bottom-10 -right-48 w-[450px] h-[450px] bg-purple-500/10 rounded-full blur-[120px] animate-aurora-2" />
-      </div>
-
-      <div className="container-md space-y-16 relative z-10">
-        {/* ── Section Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6 }}
-          className="text-center space-y-2"
-        >
-          <p className="section-label">Identity & Background</p>
-          <h2 className="section-heading">About Me</h2>
-          <div className="w-12 h-1 bg-[var(--accent)] rounded-full mx-auto mt-3" />
-          <p className="text-sm md:text-base text-zinc-500 dark:text-zinc-400 font-medium max-w-xl mx-auto pt-1">
-            Mobile app, AI & full-stack developer at NBKRIST. I build Android & multiplatform apps like AuraMusic, production web platforms, practical AI applications, and security software.
-          </p>
-        </motion.div>
-
-        {/* ═══════════════ APPLE-STYLE BENTO GRID ═══════════════ */}
+      <div className="container-md space-y-16">
+        <div className="modern-story">
+          <div>
+            <p className="section-label">About me</p>
+            <h2 className="section-heading">I love seeing people use what I build<span>.</span></h2>
+            <p>I’m <SignedName />, an AI and Data Science student at NBKRIST in Andhra Pradesh. The part of building software I enjoy most is seeing an idea become part of someone’s day.</p>
+            <p>That might mean two friends listening to the same song in sync on AuraMusic, or a patient booking a home visit in Telugu through SV Care. Those small moments are why I keep building.</p>
+            <p>As an AI developer, I built a department assistant with Python and LangChain to help students find answers in course documents. Whether I’m building an app, a website or a browser extension, I start with the person who needs it and think about how it will work as more people use it.</p>
+            <button onClick={() => window.__openContactModal?.()}>Let’s build together <FiArrowUpRight /></button>
+          </div>
+          <Showcase />
+        </div>
         <div className="grid grid-cols-12 gap-5 md:gap-6">
-          
-          {/* ── Bento Tile 1: Main Narrative & Core Bio (Span 7) ── */}
           <GlintCard
-            className="col-span-12 lg:col-span-7 p-7 sm:p-9 border border-zinc-200/80 dark:border-white/10 bg-white/80 dark:bg-[#121216]/80 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.4)] flex flex-col justify-between"
-          >
-            <div className="space-y-5">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
-                  Mobile, AI & Full-Stack Developer
-                </span>
-                <span className="text-xs font-bold text-zinc-400 dark:text-zinc-500">
-                  Based in India
-                </span>
-              </div>
-
-              <h3 className="text-2xl sm:text-3xl font-black text-zinc-900 dark:text-white tracking-tight leading-snug">
-                Focused on shipping real Android apps, fast web platforms, and clean APIs.
-              </h3>
-
-              <div className="space-y-3.5 text-sm sm:text-base text-zinc-600 dark:text-zinc-300 font-medium leading-relaxed">
-                <p>
-                  I'm <strong className="text-zinc-900 dark:text-white font-extrabold">Kami Likhith</strong>, a B.Tech student in{' '}
-                  <span className="text-[var(--accent)] font-bold">Artificial Intelligence & Data Science</span> at NBKRIST.
-                </p>
-                <p>
-                  Beyond web development with React and Next.js, I engineer native Android and multiplatform software—including <strong className="text-zinc-900 dark:text-white">AuraMusic (v3.5.0, 150+ downloads)</strong> with Kotlin, Jetpack Compose, real-time Go WebSockets, and audio DSP—alongside applied AI tools and cybersecurity projects.
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Stats Pill Strip */}
-            <div className="grid grid-cols-3 gap-3 pt-6 mt-6 border-t border-zinc-100 dark:border-zinc-800/80">
-              {[
-                { val: '7+', label: 'Shipped Projects', color: 'var(--accent)' },
-                { val: '2nd', label: 'IEEE-CIS Prize', color: '#F59E0B' },
-                { val: 'Finalist', label: 'HackPrix S3', color: '#38BDF8' },
-              ].map((s, i) => (
-                <div
-                  key={i}
-                  className="p-3 rounded-2xl bg-zinc-50/80 dark:bg-zinc-900/60 border border-zinc-200/50 dark:border-zinc-800/60 text-center"
-                >
-                  <div className="text-lg sm:text-xl font-black text-zinc-900 dark:text-white" style={{ color: s.color }}>
-                    {s.val}
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mt-0.5">
-                    {s.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </GlintCard>
-
-          {/* ── Bento Tile 2: Interactive Floating Tech Stack (Span 5) ── */}
-          <GlintCard
-            className="col-span-12 lg:col-span-5 p-7 sm:p-8 border border-zinc-200/80 dark:border-white/10 bg-white/80 dark:bg-[#121216]/80 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.4)] flex flex-col justify-between"
+            className="col-span-12 p-7 sm:p-8 border border-zinc-200/80 dark:border-white/10 bg-white/80 dark:bg-[#121216]/80 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_16px_40px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.4)] flex flex-col justify-between"
           >
             <div>
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
                   <FaCube className="text-[var(--accent)]" size={16} />
                   <h4 className="text-base font-extrabold text-zinc-900 dark:text-white uppercase tracking-wider">
-                    Core Arsenal
+                    Technologies I use
                   </h4>
                 </div>
-                <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">
-                  Interactive Pills
-                </span>
+
               </div>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium mb-5">
-                Drag, hover, or click any technology badge to copy to clipboard:
+                Select a technology to copy its name.
               </p>
 
               {/* Interactive Floating Drag Pills */}
@@ -231,7 +222,7 @@ export default function About() {
 
             {/* Resume Button */}
             <div className="pt-6 mt-6 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-3">
-              <span className="text-xs font-bold text-zinc-400">Verified Credentials</span>
+              <span className="text-xs font-bold text-zinc-400">Education and experience</span>
               <button
                 onClick={(e) => {
                   e.preventDefault();
@@ -253,7 +244,7 @@ export default function About() {
                 <div className="flex items-center gap-2">
                   <FaFire className="text-[#E67E22]" size={15} />
                   <span className="text-xs font-black uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Currently Researching
+                    Currently learning
                   </span>
                 </div>
 

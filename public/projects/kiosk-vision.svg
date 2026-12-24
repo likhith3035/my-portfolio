@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Kiosk Vision, an illustrated self-service touchscreen with voice controls">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#093b40"/><stop offset="1" stop-color="#077f73"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#abccc4"/><stop offset=".5" stop-color="#eef8ed"/><stop offset="1" stop-color="#93beb7"/></linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#b5ffdd" opacity=".25"/></pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h800v500H0z"/>
+  <path fill="url(#grid)" d="M0 0h800v500H0z"/>
+  <circle cx="620" cy="255" r="218" fill="#9affc7" opacity=".16"/>
+  <g font-family="Arial,sans-serif" font-weight="bold" fill="white">
+    <text x="60" y="212" font-size="85" letter-spacing="-5">Kiosk</text>
+    <text x="60" y="292" font-size="85" letter-spacing="-5" fill="#acffdb">Vision</text>
+  </g>
+  <g stroke="#acffdb" stroke-width="7" stroke-linecap="round">
+    <path d="M68 350v6m15-16v26m15-38v50m15-33v16m15-28v40m15-51v62m15-44v26m15-18v10m15-18v26m15-16v6"/>
+  </g>
+  <g transform="translate(430 38) rotate(5 140 190)">
+    <path d="M88 339h110l15 132H69Z" fill="url(#edge)"/>
+    <rect x="8" y="4" width="280" height="394" rx="28" fill="#13383d"/>
+    <rect width="280" height="394" rx="28" fill="url(#edge)"/>
+    <rect x="10" y="10" width="260" height="340" rx="20" fill="#10262c"/>
+    <circle cx="140" cy="22" r="4" fill="#699b9c"/>
+    <rect x="23" y="34" width="234" height="302" rx="10" fill="#f3fff9"/>
+    <rect x="40" y="54" width="200" height="107" rx="12" fill="#a0f6cf"/>
+    <g stroke="#07534c" stroke-width="7" fill="none" stroke-linecap="round">
+      <rect x="130" y="74" width="20" height="42" rx="10"/>
+      <path d="M116 104a24 24 0 0 0 48 0m-24 25v12m-12 0h24"/>
+    </g>
+    <g fill="#d6ece8"><rect x="40" y="178" width="93" height="80" rx="10"/><rect x="147" y="178" width="93" height="80" rx="10"/></g>
+    <circle cx="86" cy="221" r="21" fill="#ff9750"/><path d="M85 201q0-20 22-14-3 16-22 14" fill="#16765a"/>
+    <path d="M178 200h31v37h-31z" fill="#fcc351"/><path d="M178 200l10-11h18l3 11" fill="#f0952e"/>
+    <rect x="40" y="277" width="200" height="40" rx="10" fill="#08786c"/>
+    <path stroke="white" stroke-width="4" fill="none" d="M122 297h36m-10-10 10 10-10 10"/>
+    <rect x="80" y="368" width="120" height="7" rx="3" fill="#17454c"/>
+  </g>
+</svg>

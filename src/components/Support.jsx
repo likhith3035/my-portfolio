@@ -100,7 +100,7 @@ export default function Support() {
               <div className="absolute inset-0 -m-4 rounded-3xl bg-[var(--accent)]/5 blur-2xl" />
               <div className="relative card border border-zinc-200/80 dark:border-white/10 overflow-hidden p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_24px_64px_-12px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_24px_64px_rgba(0,0,0,0.5)]">
                 <img
-                  src="/support-sculpture.png"
+                  loading="lazy" decoding="async" src="/support-sculpture.png"
                   alt="Support my work"
                   className="w-full h-auto object-cover rounded-xl"
                 />

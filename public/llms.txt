@@ -1,16 +1,20 @@
-# Kami Likhith — Mobile App, AI & Full-Stack Developer Portfolio
+# Kami Likhith — Mobile App, AI & Full-Stack Developer and Forward Deployed Engineer
 
 > Mobile App Developer (Android, Kotlin, Jetpack Compose), AI Developer (RAG, LLMs, Python, LangChain), Full-Stack Web Developer, and Cybersecurity Enthusiast based in Srikalahasti, Andhra Pradesh, India.
 
 ## About
 - **Full Name**: Kami Likhith (also known as K. Likhith)
-- **Role**: Mobile App, AI & Full-Stack Developer · Creator of AuraMusic
+- **Role**: Mobile App, AI & Full-Stack Developer · Forward Deployed Engineer · Creator of AuraMusic
 - **Education**: B.Tech in Artificial Intelligence & Data Science at NBKR Institute of Science and Technology (NBKRIST), 2023–2027
 - **Primary Website**: https://devlikhith.vercel.app/
 - **Email**: kamilikhith@gmail.com
 - **GitHub**: https://github.com/likhith3035
 - **LinkedIn**: https://linkedin.com/in/likhith-kami
 - **Instagram**: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)
+
+## Internships
+- Datavalley India with APSCHE, Data Science with AI, May–June 2026
+- Supraja Technologies, Cybersecurity, June–July 2025
 
 ## Core Technical Stack
 - **Mobile & Multiplatform**: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer, Android App Links, Audio DSP / EQ
@@ -22,10 +26,11 @@
 ## Featured Projects
 - [AuraMusic v3.5.0](https://auramusic-web-psi.vercel.app/) ([GitHub](https://github.com/likhith3035/Auramusic)): Open-source multiplatform music player across Android, Desktop, and Android TV with 150+ verified downloads and 400K+ (4L+) lines (402,475 total tracked lines across 1,263 files; 392,192 source lines: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ DSP, 6,125 Go, 6,640 JS/MJS). Features Dual-Deck DJ Mode, clock-synced Listen Together party rooms with Voice Notes, 0ms RAM+GZIP cached bilingual lyrics, Bit-Perfect USB DAC output, hands-free voice commands, and full Telugu (తెలుగు) localization.
 - [CampusIQ](https://learnonva.vercel.app/): Student analytics and retention platform for KPMG in India Hackathon by Team LEARNOVA. Features composite success scoring (S³), K-Means (k=4) clustering, and automated WhatsApp mentor alerts.
-- [SV Care Diagnostics](https://svcarehealthdiagnostics.vercel.app/): Live production web platform for an ISO 9001:2015 clinical pathology lab in Srikalahasti with 100+ diagnostic tests, doorstep sample booking, WhatsApp prescription uploads, and bilingual Telugu/English UI.
+- [SV Care Diagnostics](https://svcarehealthdiagnostics.vercel.app/): Live production web platform for an ISO 9001:2015 clinical pathology lab in Srikalahasti with diagnostic tests, doorstep sample booking, WhatsApp prescription uploads, and bilingual Telugu/English UI.
 - [StudentHub](https://gensync-78.vercel.app/): Campus collaboration PWA uniting notes sharing, internship tracker, and Sarvam AI voice assistant. National Finalist at HackPrix Season 3 (built in 36 hours).
 - [Secure Vault](https://github.com/likhith3035/secure-vault-folder-encryption): Desktop folder security suite featuring AES-256-CBC encryption, filename obfuscation, and automated Gmail API OTP verification.
 - [Incog Talkk](https://incogtalkk.netlify.app/): Anonymous real-time WebRTC P2P chat platform with a lightweight mobile-first UI.
+- [Kiosk Vision](https://github.com/likhith3035/Kiosk-vision) supports accessible self-service shopping with voice, gesture and scanned shopping lists.
 - [Hostel Portal](https://nbkristhostelportal.netlify.app/): Institutional room allocation and maintenance platform with real-time Firestore synchronization.
 
 ## Accolades & Hackathons
