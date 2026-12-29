@@ -52,8 +52,8 @@ const SKILL_CATEGORIES = [
   },
 ];
 
-/* ─── AuraMusic Spotlight Hero ─── */
-function FlagshipSpotlight({ project, onOpenGallery }) {
+/* ─── Flagship Spotlight Hero (AuraMusic / OwnDocs) ─── */
+function FlagshipSpotlight({ project, onOpenGallery, kicker = 'Music player', dotClass = 'bg-sky-500', textClass = 'text-sky-600 dark:text-sky-400', summary }) {
   if (!project) return null;
 
   return (
@@ -68,9 +68,9 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
         {/* Narrative */}
         <div className="lg:col-span-6 space-y-6">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
-              Music player
+            <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider ${textClass}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+              {kicker}
             </span>
             <span className="text-zinc-300 dark:text-zinc-700">·</span>
             <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
@@ -83,7 +83,7 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
               {project.title}
             </h3>
             <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed">
-              Listeners can mix two tracks, follow bilingual lyrics offline and listen together in synced rooms. I built the player for Android, desktop and Android TV with Kotlin Multiplatform.
+              {summary}
             </p>
           </div>
 
@@ -123,7 +123,7 @@ function FlagshipSpotlight({ project, onOpenGallery }) {
                 onClick={() => sound.click()}
                 className="btn-primary text-xs py-2.5 px-5 inline-flex items-center gap-1.5"
               >
-                <span>Visit AuraMusic</span>
+                <span>Visit {project.title}</span>
                 <HiArrowUpRight size={14} />
               </a>
             )}
@@ -323,10 +323,11 @@ export default function Projects() {
   ];
 
   const auramusic = PROJECTS.find((p) => p.id === 'auramusic');
+  const owndocs = PROJECTS.find((p) => p.id === 'owndocs');
   const showAllLayout = activeFilter === 'All';
 
   const gridProjects = showAllLayout
-    ? PROJECTS.filter((p) => p.id !== 'auramusic')
+    ? PROJECTS.filter((p) => p.id !== 'auramusic' && p.id !== 'owndocs')
     : PROJECTS.filter((p) => p.categories.includes(activeFilter));
 
   const featuredPair = showAllLayout
@@ -421,10 +422,26 @@ export default function Projects() {
           </div>
         </div>
 
-        {/* All View: Editorial 1 + 2 + 3 + 3 Balanced Layout (Zero Orphan Slots) */}
+        {/* All View: Editorial 1 + 1 + 2 + 3 + 3 Balanced Layout (Zero Orphan Slots) */}
         {showAllLayout ? (
           <div className="space-y-6">
-            <FlagshipSpotlight project={auramusic} onOpenGallery={handleOpenGallery} />
+            <FlagshipSpotlight
+              project={auramusic}
+              onOpenGallery={handleOpenGallery}
+              kicker="Music player"
+              dotClass="bg-sky-500"
+              textClass="text-sky-600 dark:text-sky-400"
+              summary="Listeners can mix two tracks, follow bilingual lyrics offline and listen together in synced rooms. I built the player for Android, desktop and Android TV with Kotlin Multiplatform."
+            />
+
+            <FlagshipSpotlight
+              project={owndocs}
+              onOpenGallery={handleOpenGallery}
+              kicker="Document studio"
+              dotClass="bg-emerald-500"
+              textClass="text-emerald-600 dark:text-emerald-400"
+              summary="Scan certificates, compress PDFs to exact KB, edit real .docx files, build 2/4/6/8 passport photo sheets offline and send via WhatsApp Direct — zero ads, zero watermarks and zero cloud uploads."
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {featuredPair.map((project) => (

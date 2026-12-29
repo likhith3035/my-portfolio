@@ -9,6 +9,7 @@ export const galleryImages = PROJECTS.flatMap(project => (project.screenshots ||
 export const previews = [
   ...PROJECTS.map(project => project.coverImage),
   ...PROJECTS.find(project => project.id === 'auramusic').screenshots.map(screen => screen.src),
+  ...PROJECTS.find(project => project.id === 'owndocs').screenshots.map(screen => screen.src),
 ].filter(src => src && !src.endsWith('.svg'))
 
 export async function render() {
