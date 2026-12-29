@@ -574,7 +574,7 @@ export default function PaperfolioView({ onSwitchToModern }) {
                     <ul className="space-y-2 text-xs sm:text-[13px] font-medium text-[#1b2232]/90">
                       <li className="flex items-start gap-2.5">
                         <span className="font-mono text-[10px] font-black text-[#e65120] mt-0.5">01</span>
-                        <span>Kotlin, Jetpack Compose, Media3 &amp; Go backends (AuraMusic v3.5.0).</span>
+                        <span>Kotlin, Jetpack Compose, Media3 &amp; Go backends (AuraMusic v3.5.0 &amp; OwnDocs v1.0.0).</span>
                       </li>
                       <li className="flex items-start gap-2.5">
                         <span className="font-mono text-[10px] font-black text-[#e65120] mt-0.5">02</span>

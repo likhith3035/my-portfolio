@@ -20,6 +20,7 @@ import { EDUCATION } from '../data/education';
 
 const showcases = [
   ['auramusic', 'Android, desktop & TV'],
+  ['owndocs', 'Offline document studio'],
   ['svcare', 'Clinical lab booking'],
   ['studenthub', 'Campus platform'],
   ['campusiq', 'Student analytics'],
@@ -38,10 +39,10 @@ function Showcase() {
       <a className="showcase-art" href={project.liveLink} target="_blank" rel="noreferrer"
         aria-label={'Open ' + project.title + ' website'}>
         <div key={project.id} className="showcase-images">
-          {project.id === 'auramusic' ? (
+          {project.id === 'auramusic' || project.id === 'owndocs' ? (
             <>
-              <img loading="lazy" decoding="async" className="device rear" {...previewProps(project.screenshots[0].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[0].src} alt="AuraMusic library" />
-              <img loading="lazy" decoding="async" className="device front" {...previewProps(project.screenshots[1].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[1].src} alt="AuraMusic playback screen" />
+              <img loading="lazy" decoding="async" className="device rear" {...previewProps(project.screenshots[0].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[0].src} alt={project.id === 'owndocs' ? 'OwnDocs home dashboard' : 'AuraMusic library'} />
+              <img loading="lazy" decoding="async" className="device front" {...previewProps(project.screenshots[project.id === 'owndocs' ? 2 : 1].src, '(max-width: 760px) 90vw, 450px')} src={project.screenshots[project.id === 'owndocs' ? 2 : 1].src} alt={project.id === 'owndocs' ? 'OwnDocs passport photo sheet' : 'AuraMusic playback screen'} />
             </>
           ) : (
             <img loading="lazy" decoding="async" className="showcase-web" {...previewProps(project.coverImage, '(max-width: 760px) 90vw, 450px')} src={project.coverImage} alt={project.title} />

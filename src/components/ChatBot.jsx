@@ -21,8 +21,24 @@ const KB = [
     moreDetails:
       "AuraMusic v3.5.0 deep dive:\n• Codebase breakdown: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ native audio & DSP, 6,125 Go backend, and 6,640 JS/MJS web & TV lines.\n• Architecture: Jetpack Compose / Compose Multiplatform, Media3 / ExoPlayer, custom Go WebSocket server for synced Listen Together rooms & Voice Notes.\n• Extras: Hands-free voice commands, parametric EQ, liquid glass UI, full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/",
     followUps: [
+      { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
       { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'SV Care Diagnostics', q: 'Tell me about SV Care Diagnostics' },
+      { label: 'All Projects', q: 'What projects did you build?' },
+    ],
+  },
+  {
+    id: 'owndocs',
+    phrases: ['own docs', 'owndocs by likhith', 'owndocs by kami likhith', 'owndocs by likki', 'pdf compressor', 'passport photo', 'word studio', 'document scanner'],
+    keywords: ['owndocs', 'scanner', 'camscanner', 'pdf', 'docx', 'passport', 'compress', 'exact', 'whatsapp', 'telugu', 'ooxml', 'camerax', 'mlkit'],
+    weight: 4,
+    answers: [
+      "OwnDocs (v1.0.0) is Likhith's free, GPL-3.0 open-source, offline-first Android document studio (19.98 MB arm64 APK) built from scratch in Kotlin & Jetpack Compose.\nKey features: hybrid ML Kit + CameraX scanner, exact-KB text-preserving PDF compression, pure-Kotlin .docx Word editor, 2/4/6/8 passport photo sheets with offline BG removal, WhatsApp Direct, and zero-blink Telugu UI.\nSite: https://owndocsbylikhith.vercel.app/\nGitHub: https://github.com/likhith3035/OwnDocs",
+    ],
+    moreDetails:
+      "OwnDocs v1.0.0 deep dive:\n• Signed ABI-split APKs: arm64-v8a (19.98 MB), armeabi-v7a (16.58 MB), x86_64 (21.11 MB), universal (48.93 MB) with SHA-256 checksums.\n• Engine: Google ML Kit Document Scanner + CameraX guides, bundled offline ML Kit Selfie Segmentation for passport cutout, custom OOXML .docx reader/writer (zero Apache POI bloat), and PDFBox-Android.\n• Extras: visual 2-col PDF page picker, direct PDF signer, Biometric Vault, AES-256 PDF lock, permanent ID redaction, inline fuzzy/voice EN+TE search, and bundled Noto Sans Telugu PDF font.\nDownload: https://owndocsbylikhith.vercel.app/",
+    followUps: [
+      { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+      { label: 'OwnDocs vs AuraMusic', q: 'Compare OwnDocs and AuraMusic' },
       { label: 'All Projects', q: 'What projects did you build?' },
     ],
   },
@@ -178,11 +194,11 @@ const KB = [
     keywords: ['project', 'projects', 'portfolio', 'built'],
     weight: 2,
     answers: [
-      "Likhith built AuraMusic, a music player for Android, desktop and TV with 150+ downloads. He also built SV Care for bilingual lab bookings and Kiosk Vision for hands-free shopping.",
+      "Likhith built AuraMusic (music player for Android, desktop & TV with 150+ downloads), OwnDocs (offline Android document scanner, exact-KB PDF compressor & .docx editor), SV Care Diagnostics for bilingual lab bookings, and Kiosk Vision.",
     ],
     followUps: [
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
-      { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
+      { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
       { label: 'SV Care', q: 'Tell me about SV Care Diagnostics' },
     ],
   },
@@ -424,6 +440,7 @@ const prompts = [
   { icon: FiBriefcase, label: 'Where has he interned?', topic: 'experience' },
   { icon: FiCode, label: 'Which tools does he use?', topic: 'skills' },
   { icon: FiSmartphone, label: 'How does AuraMusic work?', topic: 'auramusic' },
+  { icon: FiFileText, label: 'How does OwnDocs work?', topic: 'owndocs' },
   { icon: FiAward, label: 'Which events has he joined?', topic: 'hackathons' },
   { icon: FiBookOpen, label: 'What is he studying?', topic: 'education' },
   { icon: FiShoppingCart, label: 'What is Kiosk Vision?', topic: 'kiosk-vision' },
@@ -554,7 +571,7 @@ export default function ChatBot() {
       actions.push({ type: 'contact', label: 'Send Message' });
     }
     if (actions.length === 0) {
-      if (/auramusic|campusiq|sv\s*care|studenthub|secure\s*vault|incog|hostel|projects/i.test(combined)) {
+      if (/auramusic|owndocs|campusiq|sv\s*care|studenthub|secure\s*vault|incog|hostel|projects/i.test(combined)) {
         actions.push({ type: 'scroll:#projects', label: 'View Projects' });
       } else if (/supraja|intern|experience|hackathon|buildathon/i.test(combined)) {
         actions.push({ type: 'scroll:#experience', label: 'View Experience' });
@@ -567,9 +584,16 @@ export default function ChatBot() {
 
   const getSmartFollowUps = (replyText, userText, fallbackEntry) => {
     const ctx = `${replyText} ${userText}`.toLowerCase();
+    if (/owndocs/.test(ctx)) {
+      return [
+        { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
+        { label: 'OwnDocs APK size?', q: 'What is the OwnDocs APK size?' },
+        { label: 'Tech Stack', q: 'What is your tech stack?' },
+      ];
+    }
     if (/auramusic/.test(ctx)) {
       return [
-        { label: 'AuraMusic vs CampusIQ', q: 'Compare AuraMusic and CampusIQ in 2 lines' },
+        { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
         { label: 'Codebase Scale', q: 'How many lines of code does AuraMusic have?' },
         { label: 'Tech Stack', q: 'What is your tech stack?' },
       ];

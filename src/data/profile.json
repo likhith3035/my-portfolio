@@ -29,6 +29,7 @@
     "image": "https://devlikhith.vercel.app/likhith.webp",
     "alternateName": [
       "K Likhith",
+      "Likki",
       "kamilikhith",
       "lucky__likhith",
       "K. Likhith"
@@ -40,7 +41,7 @@
       "Full-Stack Developer",
       "AI Developer"
     ],
-    "description": "B.Tech AI & Data Science student at NBKRIST. Building native Android & multiplatform mobile apps (Kotlin, Jetpack Compose, AuraMusic), full-stack web platforms (React, Next.js), Go WebSocket backends, and applied AI tools.",
+    "description": "B.Tech AI & Data Science student at NBKRIST. Building native Android & multiplatform mobile apps (Kotlin, Jetpack Compose, AuraMusic, OwnDocs), full-stack web platforms (React, Next.js), Go WebSocket backends, and applied AI tools.",
     "email": "kamilikhith@gmail.com",
     "telephone": "+918885426155",
     "sameAs": [
@@ -54,6 +55,8 @@
       "Kotlin",
       "Jetpack Compose",
       "Compose Multiplatform",
+      "CameraX",
+      "Google ML Kit",
       "Media3 / ExoPlayer",
       "Audio DSP",
       "Full Stack Development",
