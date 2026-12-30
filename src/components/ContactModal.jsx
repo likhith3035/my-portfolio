@@ -18,11 +18,14 @@ export default function ContactModal({ isOpen, onClose, initialMessage = '' }) {
     if (isOpen) {
       setStatus('idle');
       setErrorMessage('');
+      if (initialMessage) {
+        setDraft((prev) => ({ ...prev, message: initialMessage }));
+      }
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isOpen]);
+  }, [isOpen, initialMessage]);
 
   const handleChange = (e) => {
     setDraft({ ...draft, [e.target.name]: e.target.value });

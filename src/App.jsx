@@ -151,8 +151,28 @@ export default function App() {
         )}
         <ChatBot
           blocked={!!(commandPaletteOpen || contactOpen || resumeOpen || activeCredential || matrix)}
+          theme={theme}
+          viewMode={viewMode}
+          onSetTheme={(nextTheme) => {
+            if (nextTheme === 'toggle') toggleTheme();
+            else if (nextTheme === 'dark' || nextTheme === 'light') setTheme(nextTheme);
+          }}
+          onOpenPaper={() => {
+            if (window.location.pathname !== '/paper') {
+              window.history.pushState({}, '', '/paper');
+            }
+            setViewMode('paper');
+          }}
+          onOpenModern={switchToModern}
+          onFilterProjects={(category) => {
+            if (viewMode !== 'modern') switchToModern();
+            requestAnimationFrame(() => projectsRef.current?.filter(category));
+          }}
           onEducation={index => aboutRef.current?.revealEducation(index)}
-          onProject={project => projectsRef.current?.reveal(project)}
+          onProject={project => {
+            if (viewMode !== 'modern') switchToModern();
+            requestAnimationFrame(() => projectsRef.current?.reveal(project));
+          }}
           onContact={message => { setContactDraft(message); setContactOpen(true); }}
         />
       </Suspense>

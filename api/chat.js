@@ -1,4 +1,5 @@
 import { checkQuestion, checkedOutput, replyStyle } from '../src/utils/chatPolicy.js';
+import { parseReplyActionsAndSuggestions } from '../src/utils/chatActions.js';
 /* global process */
 const ALLOWED_ORIGINS = new Set([
   'https://devlikhith.vercel.app',
@@ -51,6 +52,19 @@ STRICT RULES (never break):
 9. On the very last line of every reply, add up to 3 specific next questions about the current topic, avoiding repeats, in this EXACT format (no quotes, max 4 words each):
 SUGGEST: Question 1 | Question 2 | Question 3
    (Example: SUGGEST: Tech stack? | Why hire him? | View resume)
+10. When the visitor explicitly asks to perform a UI action on this website, add ONE optional line directly BEFORE SUGGEST: using ONLY this strict allowlist JSON format:
+ACTION: {"type":"..."}
+   Allowed actions ONLY:
+   - {"type":"open_gallery","projectId":"auramusic|owndocs|campusiq|svcare|studenthub|secure-vault|incog-talkk|kiosk-vision|dept-ai|hostel-portal"}
+   - {"type":"filter_projects","category":"All|Web|AI|Mobile|Security"}
+   - {"type":"set_theme","theme":"light|dark|toggle"}
+   - {"type":"open_paper"}
+   - {"type":"open_modern"}
+   - {"type":"open_resume"}
+   - {"type":"copy_contact","field":"email|phone"}
+   - {"type":"draft_contact","message":"short polite draft message for the visitor to review"}
+   - {"type":"scroll_section","section":"home|projects|experience|about|support|contact"}
+   Never emit ACTION for normal informational questions, and NEVER claim you sent an email or submitted a form (draft_contact only pre-fills it for the visitor).
 
 VERIFIED PORTFOLIO FACTS:
 - Name: Kami Likhith (K. Likhith / Likhith / Likki / kamilikhith / @lucky__likhith)
@@ -190,28 +204,7 @@ function sanitizeHistory(raw) {
 }
 
 export function parseReplyAndSuggestions(rawText) {
-  const lines = rawText.trim().replace(/\s+SUGGEST\s*:/i, '\nSUGGEST:').split('\n');
-  let suggestLine = '';
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const trimmed = lines[i].trim();
-    if (!trimmed) continue;
-    if (/^SUGGEST\s*:/i.test(trimmed)) {
-      suggestLine = trimmed.replace(/^SUGGEST\s*:/i, '').trim();
-      lines.splice(i, 1);
-    }
-    break;
-  }
-
-  const reply = (lines.join('\n').trim() || 'What would you like to know about Likhith?').replace(/\*\*(.*?)\*\*/g, '$1');
-  const followUps = suggestLine
-    ? suggestLine
-        .split('|')
-        .map((s) => s.trim().replace(/^["'`]+|["'`]+$/g, ''))
-        .filter((s) => s.length >= 3 && s.length <= 40)
-        .slice(0, 3)
-        .map((label) => ({ label, q: label }))
-    : [];
-
+  const { reply, followUps } = parseReplyActionsAndSuggestions(rawText);
   return { reply, followUps };
 }
 
@@ -362,7 +355,9 @@ export default async function handler(req, res) {
   }
 
   const context = PORTFOLIO_CONTEXT + '\n' + replyStyle(body.language, body.depth);
-  const history = sanitizeHistory(body?.history).filter(item => !checkQuestion(item.content) && checkedOutput(item.content));
+  const history = sanitizeHistory(body?.history).filter(item =>
+    item.role === 'user' ? !checkQuestion(item.content) : checkedOutput(item.content)
+  );
   // One rate-limit check per visitor turn, even if multiple providers are needed.
   const providers = [
     ['groq', GROQ_KEY_NAMES, GROQ_MODELS],
@@ -383,8 +378,8 @@ export default async function handler(req, res) {
         if (typeof rawReply !== 'string' || !checkedOutput(rawReply) || /<\/?think>/i.test(rawReply)) {
           throw new Error('Unsupported content');
         }
-        const { reply, followUps } = parseReplyAndSuggestions(rawReply);
-        return res.status(200).json({ reply, followUps, provider, model });
+        const { reply, followUps, agentActions } = parseReplyActionsAndSuggestions(rawReply);
+        return res.status(200).json({ reply, followUps, agentActions, provider, model });
       } catch (error) {
         // Never log a provider's response body, request headers or visitor text.
         console.warn('[chat]', provider, model, error.status || 'unavailable');

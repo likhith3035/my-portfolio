@@ -287,6 +287,17 @@
 .guide-progress button svg {color:var(--accent);font-size:15px}
 .chat-suggestions-title button.guide-start {padding-left:0;font-size:13px}
 .chat-heading img {width:42px;height:42px}
+.agent-action-badges {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.agent-action-pill {
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:700;background:rgba(16,185,129,.1);color:#047857;
+  border:1px solid rgba(16,185,129,.28);
+}
+.dark .agent-action-pill {color:#6ee7b7;background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.35)}
+.agent-action-pill button {
+  margin-left:2px;padding-left:6px;border-left:1px solid currentColor;
+  font-size:10px;text-transform:uppercase;letter-spacing:.05em;text-decoration:underline;
+}
 @media(max-width:760px) {
   .guide-dock {bottom:calc(14px + env(safe-area-inset-bottom));right:15px;gap:11px}
   .portfolio-assistant-toggle {width:50px;height:50px}

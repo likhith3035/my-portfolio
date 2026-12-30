@@ -311,15 +311,23 @@ export default function Projects({ ref }) {
   useImperativeHandle(ref, () => ({
     reveal(project) {
       if (project.screenshots?.length) {
+        setActiveFilter('All');
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         handleOpenGallery(project);
       } else {
         setActiveFilter('All');
         requestAnimationFrame(() => {
           const card = document.getElementById('project-' + project.id);
           card?.querySelector('button')?.focus({ preventScroll: true });
-          card?.scrollIntoView({ block: 'center' });
+          card?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
       }
+    },
+    filter(category) {
+      setActiveFilter(category);
+      requestAnimationFrame(() => {
+        document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
     },
   }));
 

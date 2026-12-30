@@ -3,6 +3,13 @@ import { tourReply, tourStart } from '../utils/assistantTour';
 import ChatOptions, { MessageTools } from './ChatOptions';
 import { FiMoreHorizontal } from 'react-icons/fi';
 import { checkQuestion, publicLink, checkedOutput } from '../utils/chatPolicy';
+import {
+  detectDirectAgentAction,
+  describeAgentAction,
+  validateAgentAction,
+  findMentionedProjects,
+  PROJECT_LABELS,
+} from '../utils/chatActions';
 import { GuideContext, projectIds, sharedIds, byId } from '../data/guide';
 import { MAX_EXCHANGES, restoreChat, tidyReply } from '../utils/chatHistory';
 import { useEffect, useState, useRef } from 'react';
@@ -454,7 +461,18 @@ function sessionValue(key, fallback) {
 
 const STORAGE_KEY = 'likhith_portfolio_chat_v1';
 
-export default function ChatBot({ blocked, onProject, onContact, onEducation }) {
+export default function ChatBot({
+  blocked,
+  theme,
+  viewMode,
+  onSetTheme,
+  onOpenPaper,
+  onOpenModern,
+  onFilterProjects,
+  onProject,
+  onContact,
+  onEducation,
+}) {
   const panelRef = useRef(null);
   const [shared] = useState(sharedIds);
   const [shortlist, setShortlist] = useState(() => shared.length ? shared : projectIds(sessionValue('guide.saved', [])));
@@ -593,6 +611,72 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
     return () => clearTimeout(timer);
   }, [cooldownUntil]);
 
+  const undoMapRef = useRef({});
+  const runAgentActions = async (rawActions = []) => {
+    const badges = [];
+    const seen = new Set();
+    for (const raw of rawActions) {
+      const action = validateAgentAction(raw);
+      if (!action) continue;
+      const key = JSON.stringify(action);
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      let undoId = null;
+      if (action.type === 'open_gallery') {
+        const project = byId(action.projectId);
+        if (!project) continue;
+        onProject?.(project);
+      } else if (action.type === 'filter_projects') {
+        const prevMode = viewMode;
+        onFilterProjects?.(action.category);
+        undoId = `undo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        undoMapRef.current[undoId] = () => {
+          onFilterProjects?.('All');
+          if (prevMode === 'paper') onOpenPaper?.();
+        };
+      } else if (action.type === 'set_theme') {
+        const prevTheme = theme;
+        onSetTheme?.(action.theme);
+        if (prevTheme && prevTheme !== action.theme) {
+          undoId = `undo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+          undoMapRef.current[undoId] = () => onSetTheme?.(prevTheme);
+        }
+      } else if (action.type === 'open_paper') {
+        onOpenPaper?.();
+        undoId = `undo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        undoMapRef.current[undoId] = () => onOpenModern?.();
+      } else if (action.type === 'open_modern') {
+        onOpenModern?.();
+        undoId = `undo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        undoMapRef.current[undoId] = () => onOpenPaper?.();
+      } else if (action.type === 'open_resume') {
+        window.__openResumeModal?.();
+        setOpen(false);
+      } else if (action.type === 'copy_contact') {
+        const val = action.field === 'email' ? 'kamilikhith@gmail.com' : '+918885426155';
+        try {
+          await navigator.clipboard.writeText(val);
+        } catch {
+          setCopyError(true);
+          continue;
+        }
+      } else if (action.type === 'draft_contact') {
+        setOpen(false);
+        onContact?.(action.message);
+      } else if (action.type === 'scroll_section') {
+        if (viewMode === 'paper') onOpenModern?.();
+        requestAnimationFrame(() => {
+          document.getElementById(action.section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      const label = describeAgentAction(action);
+      if (label) badges.push({ label, undoId });
+    }
+    return badges;
+  };
+
   const handleAction = async (type) => {
     if (type === 'resume') {
       window.__openResumeModal?.();
@@ -608,6 +692,9 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
       try { await navigator.clipboard.writeText('+918885426155'); } catch { setCopyError(true); return; }
       setCopiedKey('copy-phone');
       setTimeout(() => setCopiedKey(null), 1800);
+    } else if (type.startsWith('project:')) {
+      const project = byId(type.slice('project:'.length));
+      if (project) onProject?.(project);
     } else if (type.startsWith('scroll:')) {
       const selector = type.slice('scroll:'.length);
       setOpen(false);
@@ -623,6 +710,14 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
     const hasPhone = /88854\s*26155/.test(replyText);
     const hasEmail = /kamilikhith@gmail\.com/i.test(replyText);
     const hasResume = /resume\.pdf|resume/i.test(replyText) || fallbackEntry?.id === 'resume';
+
+    const mentioned = findMentionedProjects(userText);
+    if (mentioned.length >= 2) {
+      mentioned.slice(0, 2).forEach((id) => {
+        if (byId(id)) actions.push({ type: `project:${id}`, label: `Open ${PROJECT_LABELS[id] || id}` });
+      });
+      return actions;
+    }
 
     if (hasPhone) actions.push({ type: 'copy-phone', label: 'Copy Number' });
     if (hasEmail) actions.push({ type: 'copy-email', label: 'Copy Email' });
@@ -777,6 +872,39 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
       setTyping(false);
     };
 
+    const directAction = !topic && !fromChip ? detectDirectAgentAction(text) : null;
+    if (directAction) {
+      const actionBadges = await runAgentActions([directAction]);
+      if (actionBadges.length > 0) {
+        const confirmationMap = {
+          open_gallery: `Opened ${PROJECT_LABELS[directAction.projectId] || directAction.projectId} right behind the chat so you can browse the screens.`,
+          filter_projects:
+            directAction.category === 'All'
+              ? 'Reset the Projects grid to show all of Likhith’s projects.'
+              : `Filtered the Projects grid to ${directAction.category} builds right behind the chat.`,
+          set_theme: `Switched the portfolio to ${directAction.theme} mode.`,
+          open_paper: 'Opened the interactive Paperfolio deck (/paper). You can switch back to Modern view anytime.',
+          open_modern: 'Switched back to the Modern scrollable portfolio view.',
+          open_resume: 'Opened Likhith’s résumé.',
+          copy_contact:
+            directAction.field === 'email'
+              ? 'Copied kamilikhith@gmail.com to your clipboard.'
+              : 'Copied +91 88854 26155 to your clipboard.',
+          draft_contact:
+            'I opened the contact form with a draft ready — review it, add your name and email, and click Send when ready.',
+        };
+        finish({
+          text: confirmationMap[directAction.type] || 'Done!',
+          topicId: entry?.id,
+          actionBadges,
+          followUps: entry?.followUps || DEFAULT_FOLLOWUPS,
+          actions: directAction.type === 'copy_contact' ? [] : getSmartActions('', text, entry),
+          source: 'instant',
+        });
+        return;
+      }
+    }
+
     const tour = !topic && tourReply(text);
     const direct = tour || (!topic && portfolioReply(text));
     const customized = language !== 'English' || depth !== 'Brief';
@@ -799,11 +927,16 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && typeof data?.reply === 'string' && data.reply && checkedOutput(data.reply)) {
+        const actionBadges =
+          Array.isArray(data.agentActions) && data.agentActions.length > 0
+            ? await runAgentActions(data.agentActions)
+            : [];
         finish({
           text: data.reply,
           topicId: direct?.topicId || entry?.id,
           projects: direct?.projects,
           tourStep: tour?.tourStep,
+          actionBadges,
           followUps: tour?.followUps || (data.followUps?.length ? data.followUps : getSmartFollowUps(data.reply, text, entry)),
           actions: tour?.actions || getSmartActions(data.reply, text, entry),
           source: data.provider === 'guardrail' ? 'instant' : 'ai',
@@ -931,6 +1064,43 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
                     </motion.div>
 
                     {msg.from === 'user' && !typing && <button className="ce-edit" onClick={() => { setEditing(i); setInput(msg.text); inputRef.current?.focus(); }}><FiEdit2 /> Edit</button>}
+                    {msg.from === 'bot' && msg.actionBadges?.length > 0 && (
+                      <div className="agent-action-badges" role="status">
+                        {msg.actionBadges.map((badge, idx) => (
+                          <span key={idx} className="agent-action-pill">
+                            <FaCheck size={9} />
+                            <span>{badge.label}</span>
+                            {badge.undoId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const fn = undoMapRef.current[badge.undoId];
+                                  if (fn) {
+                                    fn();
+                                    delete undoMapRef.current[badge.undoId];
+                                    setMessages((prev) =>
+                                      prev.map((m, j) =>
+                                        j === i
+                                          ? {
+                                              ...m,
+                                              actionBadges: m.actionBadges.map((b, k) =>
+                                                k === idx ? { ...b, label: `${b.label} (undone)`, undoId: null } : b
+                                              ),
+                                            }
+                                          : m
+                                      )
+                                    );
+                                  }
+                                }}
+                              >
+                                Undo
+                              </button>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
                     {msg.from === 'bot' && <AnswerEvidence message={msg} go={go} show={show} />}
 
                     {/* Quick actions (Resume / Contact / Copy Email) */}
@@ -944,6 +1114,7 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
                           >
                             {action.type === 'resume' && <FaFileAlt size={10} />}
                             {action.type === 'contact' && <FaEnvelope size={10} />}
+                            {action.type.startsWith('project:') && <FaArrowDown size={9} />}
                             {action.type.startsWith('scroll:') && <FaArrowDown size={9} />}
                             {(action.type === 'copy-email' || action.type === 'copy-phone') &&
                               (copiedKey === action.type ? <FaCheck size={10} /> : <FaCopy size={10} />)}
