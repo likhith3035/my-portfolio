@@ -489,6 +489,9 @@ export default function ChatBot({
   const [speechSupported, setSpeechSupported] = useState(false);
   const [ttsSupported, setTtsSupported] = useState(false);
   const recognitionRef = useRef(null);
+  const speakTimerRef = useRef(null);
+  const wasVoiceTurnRef = useRef(false);
+  const latestSendRef = useRef(null);
   const beforeSend = useRef(null);
   const exploreRef = useRef(null);
   function show(next) {
@@ -796,8 +799,17 @@ export default function ChatBot({
   useEffect(() => {
     if (typeof window === 'undefined') return;
     setSpeechSupported(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
-    setTtsSupported(Boolean(window.speechSynthesis));
+    const hasTts = Boolean(window.speechSynthesis);
+    setTtsSupported(hasTts);
+    // Preload voices in Chrome so getVoices() isn't empty on first tap
+    const warmVoices = () => window.speechSynthesis?.getVoices?.();
+    if (hasTts) {
+      warmVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', warmVoices);
+    }
     return () => {
+      if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
+      if (hasTts) window.speechSynthesis.removeEventListener?.('voiceschanged', warmVoices);
       try { recognitionRef.current?.abort(); } catch { /* ignore */ }
       try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     };
@@ -806,47 +818,62 @@ export default function ChatBot({
   const LANG_LOCALE = { English: 'en-IN', Telugu: 'te-IN', Hindi: 'hi-IN' };
 
   const stopSpeaking = () => {
+    if (speakTimerRef.current) {
+      clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     setSpeakingIdx(null);
   };
 
+  const speakText = (text, idx) => {
+    if (!ttsSupported || typeof window === 'undefined' || !window.speechSynthesis) return;
+    const spoken = String(text || '')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[•▹]/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 500);
+    if (!spoken) return;
+
+    stopSpeaking();
+    // Small delay after cancel() prevents Chrome from silently dropping the new utterance.
+    speakTimerRef.current = setTimeout(() => {
+      try {
+        window.speechSynthesis.resume?.();
+        const utter = new SpeechSynthesisUtterance(spoken);
+        const locale = LANG_LOCALE[language] || 'en-IN';
+        utter.lang = locale;
+        utter.rate = 1.0;
+        const voices = window.speechSynthesis.getVoices?.() || [];
+        const prefix = locale.slice(0, 2).toLowerCase();
+        const match =
+          voices.find((v) => v.lang?.toLowerCase() === locale.toLowerCase()) ||
+          voices.find((v) => v.lang?.toLowerCase().startsWith(prefix)) ||
+          voices.find((v) => v.default);
+        if (match) utter.voice = match;
+        utter.onend = () => setSpeakingIdx(null);
+        utter.onerror = () => setSpeakingIdx(null);
+        setSpeakingIdx(idx);
+        window.speechSynthesis.speak(utter);
+      } catch {
+        setSpeakingIdx(null);
+      }
+    }, 65);
+  };
+
   const toggleSpeak = (text, idx) => {
-    if (!ttsSupported) return;
     if (speakingIdx === idx) {
       stopSpeaking();
       return;
     }
-    stopSpeaking();
-    const spoken = text
-      .replace(/https?:\/\/\S+/g, '')
-      .replace(/[•▹]/g, ', ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!spoken) return;
-    try {
-      const utter = new SpeechSynthesisUtterance(spoken);
-      const locale = LANG_LOCALE[language] || 'en-IN';
-      utter.lang = locale;
-      utter.rate = 1.02;
-      const voices = window.speechSynthesis.getVoices?.() || [];
-      const match =
-        voices.find((v) => v.lang?.toLowerCase() === locale.toLowerCase()) ||
-        voices.find((v) => v.lang?.toLowerCase().startsWith(locale.slice(0, 2)));
-      if (match) utter.voice = match;
-      utter.onend = () => setSpeakingIdx(null);
-      utter.onerror = () => setSpeakingIdx(null);
-      setSpeakingIdx(idx);
-      window.speechSynthesis.speak(utter);
-    } catch {
-      setSpeakingIdx(null);
-    }
+    speakText(text, idx);
   };
 
   const toggleVoiceInput = () => {
     if (!speechSupported || typing) return;
     if (listening) {
       try { recognitionRef.current?.stop(); } catch { /* ignore */ }
-      setListening(false);
       return;
     }
     stopSpeaking();
@@ -860,37 +887,53 @@ export default function ChatBot({
       rec.continuous = false;
       rec.maxAlternatives = 1;
 
-      let finalText = '';
+      let latestTranscript = '';
+      let hadError = false;
+
       rec.onstart = () => {
         setNotice('Listening… speak now');
         setListening(true);
       };
       rec.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0]?.transcript || '';
-          if (event.results[i].isFinal) finalText += transcript;
-          else interim += transcript;
+        // Rebuild from index 0 every time so Android Chrome never duplicates transcripts.
+        const parts = [];
+        for (let i = 0; i < event.results.length; i++) {
+          const t = event.results[i][0]?.transcript;
+          if (t) parts.push(t.trim());
         }
-        setInput((finalText + interim).slice(0, MAX_INPUT_LEN));
+        latestTranscript = parts.join(' ').trim();
+        setInput(latestTranscript.slice(0, MAX_INPUT_LEN));
+      };
+      rec.onnomatch = () => {
+        hadError = true;
+        setNotice('Could not catch that — try speaking clearly or type instead.');
       };
       rec.onerror = (event) => {
+        hadError = true;
         setListening(false);
+        recognitionRef.current = null;
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setNotice('Microphone access denied. Allow mic permission or type your question.');
+          setNotice('Microphone blocked. Allow mic permission in browser settings.');
         } else if (event.error === 'no-speech') {
-          setNotice('No speech heard — try again or type your message.');
+          setNotice('No speech detected — tap the mic and try again.');
+        } else if (event.error === 'network') {
+          setNotice('Speech service needs an internet connection.');
         } else if (event.error !== 'aborted') {
           setNotice('Voice input unavailable right now. Please type instead.');
+        } else {
+          setNotice('');
         }
       };
       rec.onend = () => {
         setListening(false);
         recognitionRef.current = null;
-        const spokenQuery = finalText.trim().slice(0, MAX_INPUT_LEN);
-        if (spokenQuery) {
+        const spokenQuery = latestTranscript.trim().slice(0, MAX_INPUT_LEN);
+        if (spokenQuery && !hadError) {
           setNotice('');
-          send(spokenQuery, { index: editing });
+          wasVoiceTurnRef.current = true;
+          latestSendRef.current?.(spokenQuery, { fromVoice: true, index: editing });
+        } else if (!hadError) {
+          setNotice('');
         }
       };
 
@@ -898,6 +941,7 @@ export default function ChatBot({
       rec.start();
     } catch {
       setListening(false);
+      recognitionRef.current = null;
       setNotice('Voice input could not start. Please type your message.');
     }
   };
@@ -934,10 +978,10 @@ export default function ChatBot({
     setTimeout(() => setCopiedKey(null), 1600);
   };
 
-  const send = async (override, { fromChip = false, topic, index = null } = {}) => {
+  const send = async (override, { fromChip = false, fromVoice = false, topic, index = null } = {}) => {
     const text = (override ?? input).trim().slice(0, MAX_INPUT_LEN);
     if (!text || typing || pending.current) return;
-    if (!fromChip && Date.now() < cooldownUntil) return;
+    if (!fromChip && !fromVoice && Date.now() < cooldownUntil) return;
 
     const warning = checkQuestion(text);
     setNotice(warning);
@@ -984,9 +1028,14 @@ export default function ChatBot({
         return { label: 'About ' + name, q: 'How does ' + name + ' work?' };
       });
       const message = tidyReply({ from: 'bot', ...reply, followUps });
+      const speakIdx = [...base.slice(-2 * (MAX_EXCHANGES - 1)), userMsg].length;
       setMessages(prev => [...prev, message]);
       pending.current = null;
       setTyping(false);
+      if (wasVoiceTurnRef.current) {
+        wasVoiceTurnRef.current = false;
+        speakText(message.text, speakIdx);
+      }
     };
 
     const directAction = !topic && !fromChip ? detectDirectAgentAction(text) : null;
@@ -1067,6 +1116,10 @@ export default function ChatBot({
       if (!request.signal.aborted) finish(direct || localReply());
     }
   };
+
+  useEffect(() => {
+    latestSendRef.current = send;
+  });
 
   const canSend = input.trim().length > 0 && !typing && !cooldownUntil;
 
