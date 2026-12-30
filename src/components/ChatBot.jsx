@@ -1,4 +1,5 @@
 import AssistantLauncher from './AssistantLauncher';
+import CloneAvatar from './CloneAvatar';
 import { tourReply, tourStart } from '../utils/assistantTour';
 import ChatOptions, { MessageTools } from './ChatOptions';
 import { FiMoreHorizontal } from 'react-icons/fi';
@@ -486,10 +487,14 @@ export default function ChatBot({
   const [copyError, setCopyError] = useState(false);
   const [listening, setListening] = useState(false);
   const [speakingIdx, setSpeakingIdx] = useState(null);
+  const [celebrating, setCelebrating] = useState(false);
+  const [waving, setWaving] = useState(false);
   const [speechSupported, setSpeechSupported] = useState(false);
   const [ttsSupported, setTtsSupported] = useState(false);
   const recognitionRef = useRef(null);
   const speakTimerRef = useRef(null);
+  const celebrateTimerRef = useRef(null);
+  const waveTimerRef = useRef(null);
   const audioRef = useRef(null);
   const ttsAbortRef = useRef(null);
   const audioCacheRef = useRef(new Map());
@@ -606,7 +611,13 @@ export default function ChatBot({
       }
     };
     window.addEventListener('keydown', onKeyDown);
+    if (open) {
+      setWaving(true);
+      if (waveTimerRef.current) clearTimeout(waveTimerRef.current);
+      waveTimerRef.current = setTimeout(() => setWaving(false), 2600);
+    }
     return () => {
+      if (waveTimerRef.current) clearTimeout(waveTimerRef.current);
       clearTimeout(timer);
       viewport?.removeEventListener('resize', fitPanel);
       viewport?.removeEventListener('scroll', fitPanel);
@@ -684,6 +695,11 @@ export default function ChatBot({
 
       const label = describeAgentAction(action);
       if (label) badges.push({ label, undoId });
+    }
+    if (badges.length > 0) {
+      setCelebrating(true);
+      if (celebrateTimerRef.current) clearTimeout(celebrateTimerRef.current);
+      celebrateTimerRef.current = setTimeout(() => setCelebrating(false), 1800);
     }
     return badges;
   };
@@ -1193,6 +1209,28 @@ export default function ChatBot({
     latestSendRef.current = send;
   });
 
+  const avatarState = listening
+    ? 'listen'
+    : speakingIdx !== null
+      ? 'talk'
+      : typing
+        ? 'think'
+        : celebrating
+          ? 'celebrate'
+          : waving
+            ? 'wave'
+            : 'idle';
+
+  const avatarSubtitle = listening
+    ? 'Listening to you…'
+    : speakingIdx !== null
+      ? `Speaking (${language})…`
+      : typing
+        ? 'Thinking…'
+        : celebrating
+          ? 'Action complete!'
+          : 'Guide to Kami Likhith’s work';
+
   const canSend = input.trim().length > 0 && !typing && !cooldownUntil;
 
   return (
@@ -1216,10 +1254,10 @@ export default function ChatBot({
             className={expanded ? 'chat-panel chat-expanded' : 'chat-panel'}
           >
             <header className="chat-heading">
-              <img src="/likhith-avatar.webp" width="42" height="42" alt="Kami Likhith" />
+              <CloneAvatar state={avatarState} size={44} />
               <div>
                 <h3>Likhith’s assistant</h3>
-                <p>Guide to Kami Likhith’s work</p>
+                <p>{avatarSubtitle}</p>
               </div>
               <button onClick={() => setExpanded(v => !v)} aria-label={expanded ? 'Compact view' : 'Expand chat'} title={expanded ? 'Compact view' : 'Expand chat'}>{expanded ? <FiMinimize2 /> : <FiMaximize2 />}</button>
               <button onClick={() => show(view === 'options' ? 'chat' : 'options')} aria-label="Conversation options" aria-pressed={view === 'options'} title="Conversation options"><FiMoreHorizontal /></button>
