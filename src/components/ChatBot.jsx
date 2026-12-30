@@ -1,3 +1,5 @@
+import AssistantLauncher from './AssistantLauncher';
+import { tourReply, tourStart } from '../utils/assistantTour';
 import ChatOptions, { MessageTools } from './ChatOptions';
 import { FiMoreHorizontal } from 'react-icons/fi';
 import { checkQuestion, publicLink, checkedOutput } from '../utils/chatPolicy';
@@ -10,7 +12,7 @@ import ChatExplore, { AnswerEvidence } from './ChatExplore';
 import { portfolioReply } from '../utils/portfolioEvidence';
 import { FiMaximize2, FiMinimize2, FiEdit2, FiRefreshCw, FiSquare } from 'react-icons/fi';
 import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX } from 'react-icons/fi';
-import { FaTimes, FaCommentDots, FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
+import { FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
 
 const MAX_INPUT_LEN = 400;
 const COOLDOWN_MS = 2000;
@@ -22,15 +24,13 @@ const KB = [
     phrases: ['aura music', 'listen together', 'usb dac', 'lines of code', 'how many lines'],
     keywords: ['auramusic', 'aura', 'music', 'dj', 'kotlin', 'compose', 'media3', 'exoplayer', 'apk', 'player', 'lyrics', 'loc', 'android', 'mobile'],
     weight: 4,
-    answers: [
-      "AuraMusic (v3.5.0) is Likhith's flagship open-source music player across Android, Desktop & Android TV with 150+ downloads and 400K+ (4L+) tracked lines (402,475 total lines across 1,263 files; 392,192 source lines).\nKey features: Dual-Deck DJ Mode, clock-synced Listen Together rooms with Voice Notes, 0ms RAM+GZIP bilingual lyrics, Bit-Perfect USB DAC output, and Telugu localization.\nPortal: https://auramusic-web-psi.vercel.app/\nGitHub: https://github.com/likhith3035/Auramusic",
-    ],
+    answers: ["With AuraMusic, friends can join a room and hear the same part of a song at the same time. Likhith built the sync service with Go and WebSockets. The player also includes a two-deck DJ console and has passed 150 downloads."],
     moreDetails:
       "AuraMusic v3.5.0 deep dive:\n• Codebase breakdown: 311,708 Kotlin, 45,201 XML, 14,906 C/C++ native audio & DSP, 6,125 Go backend, and 6,640 JS/MJS web & TV lines.\n• Architecture: Jetpack Compose / Compose Multiplatform, Media3 / ExoPlayer, custom Go WebSocket server for synced Listen Together rooms & Voice Notes.\n• Extras: Hands-free voice commands, parametric EQ, liquid glass UI, full Telugu (తెలుగు) localization.\nDownload / Portal: https://auramusic-web-psi.vercel.app/",
     followUps: [
       { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'All Projects', q: 'What projects did you build?' },
+      { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
+      { label: 'All Projects', q: 'What has Likhith built?' },
     ],
   },
   {
@@ -38,15 +38,13 @@ const KB = [
     phrases: ['own docs', 'owndocs by likhith', 'owndocs by kami likhith', 'owndocs by likki', 'pdf compressor', 'passport photo', 'word studio', 'document scanner'],
     keywords: ['owndocs', 'scanner', 'camscanner', 'pdf', 'docx', 'passport', 'compress', 'exact', 'whatsapp', 'telugu', 'ooxml', 'camerax', 'mlkit'],
     weight: 4,
-    answers: [
-      "OwnDocs (v1.0.0) is Likhith's free, GPL-3.0 open-source, offline-first Android document studio (19.98 MB arm64 APK) built from scratch in Kotlin & Jetpack Compose.\nKey features: hybrid ML Kit + CameraX scanner, exact-KB text-preserving PDF compression, pure-Kotlin .docx Word editor, 2/4/6/8 passport photo sheets with offline BG removal, WhatsApp Direct, and zero-blink Telugu UI.\nSite: https://owndocsbylikhith.vercel.app/\nGitHub: https://github.com/likhith3035/OwnDocs",
-    ],
+    answers: ["OwnDocs lets you scan, compress and edit documents offline on Android. One useful detail is its PDF compressor. You can give it the file size a form requires and keep the document on your phone."],
     moreDetails:
       "OwnDocs v1.0.0 deep dive:\n• Signed ABI-split APKs: arm64-v8a (19.98 MB), armeabi-v7a (16.58 MB), x86_64 (21.11 MB), universal (48.93 MB) with SHA-256 checksums.\n• Engine: Google ML Kit Document Scanner + CameraX guides, bundled offline ML Kit Selfie Segmentation for passport cutout, custom OOXML .docx reader/writer (zero Apache POI bloat), and PDFBox-Android.\n• Extras: visual 2-col PDF page picker, direct PDF signer, Biometric Vault, AES-256 PDF lock, permanent ID redaction, inline fuzzy/voice EN+TE search, and bundled Noto Sans Telugu PDF font.\nDownload: https://owndocsbylikhith.vercel.app/",
     followUps: [
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
       { label: 'OwnDocs vs AuraMusic', q: 'Compare OwnDocs and AuraMusic' },
-      { label: 'All Projects', q: 'What projects did you build?' },
+      { label: 'All Projects', q: 'What has Likhith built?' },
     ],
   },
   {
@@ -54,9 +52,7 @@ const KB = [
     phrases: ['sv care', 'blood test', 'home sample', 'pathology lab'],
     keywords: ['svcare', 'diagnostics', 'lab', 'laboratory', 'pathology', 'clinic', 'health'],
     weight: 4,
-    answers: [
-      "SV Care Health Diagnostics is a live production clinical lab platform for an ISO 9001:2015 diagnostic center in Srikalahasti. It includes a test catalogue, doorstep sample booking, WhatsApp prescription uploads, and bilingual English/Telugu UI.\nLive: https://svcarehealthdiagnostics.vercel.app/\nRepo: https://github.com/likhith3035/svcare",
-    ],
+    answers: ["Likhith built SV Care Diagnostics for a lab in Srikalahasti. Patients can browse tests and arrange home sample collection in either Telugu or English."],
     moreDetails:
       "SV Care Diagnostics details:\n• Built with Next.js 14 for a real ISO 9001:2015 certified clinical pathology lab in Srikalahasti.\n• Includes searchable diagnostic tests, automated home sample collection booking, WhatsApp API prescription photo quoting, and full English/Telugu accessibility.\nLive: https://svcarehealthdiagnostics.vercel.app/",
     followUps: [
@@ -106,7 +102,7 @@ const KB = [
       "Secure Vault details:\n• Encrypts entire local folders using AES-256-CBC symmetric cryptography.\n• Adds randomized filename obfuscation so sensitive directory contents stay hidden.\n• Sends verification keys/OTP securely via Gmail API.\nRepo: https://github.com/likhith3035/secure-vault-folder-encryption",
     followUps: [
       { label: 'Cybersecurity', q: 'Tell me about your cybersecurity experience' },
-      { label: 'All Projects', q: 'What projects did you build?' },
+      { label: 'All Projects', q: 'What has Likhith built?' },
     ],
   },
   {
@@ -121,7 +117,7 @@ const KB = [
       "Incog Talkk details:\n• Peer-to-peer real-time messaging powered by WebRTC.\n• Anonymous, no-account flow with a lightweight mobile-first interface built in HTML, CSS & JS.\nLive: https://incogtalkk.netlify.app/\nRepo: https://github.com/likhith3035/livetalkbylikki",
     followUps: [
       { label: 'Hostel Portal', q: 'Tell me about Hostel Portal' },
-      { label: 'All Projects', q: 'What projects did you build?' },
+      { label: 'All Projects', q: 'What has Likhith built?' },
     ],
   },
   {
@@ -136,7 +132,7 @@ const KB = [
       "Hostel Portal details:\n• Built with React + Firebase Firestore for instant real-time room allocation, mess menu updates, and hostel services.\nLive: https://nbkristhostelportal.netlify.app/\nRepo: https://github.com/likhith3035/hostel-portal-2",
     followUps: [
       { label: 'Incog Talkk', q: 'Tell me about Incog Talkk' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -161,7 +157,7 @@ const KB = [
     weight: 4,
     answers: ['Kiosk Vision is an accessible shopping kiosk with voice ordering, shopping list scanning and gesture controls. It runs on a local network. https://github.com/likhith3035/Kiosk-vision'],
     moreDetails: 'The project uses React, TypeScript and FastAPI, with Whisper for speech, Tesseract for OCR and MediaPipe for gestures.',
-    followUps: [{ label: 'Projects', q: 'What projects did you build?' }],
+    followUps: [{ label: 'Projects', q: 'What has Likhith built?' }],
   },
   {
     id: 'experience',
@@ -169,15 +165,13 @@ const KB = [
     phrases: ['datavalley', 'apsche', 'data science internship', 'work experience', 'cybersecurity intern', 'supraja technologies'],
     keywords: ['datavalley', 'apsche', 'experience', 'interned', 'internships', 'intern', 'internship', 'supraja', 'metasploit', 'pentest', 'penetration', 'cybersecurity', 'security'],
     weight: 3,
-    answers: [
-      "Kami Likhith completed two internships.\n\nDatavalley India · May–June 2026\nData Science with AI, covering machine learning and deep learning in collaboration with APSCHE.\n\nSupraja Technologies · June–July 2025\nCybersecurity, with a focus on network security and vulnerability assessments.",
-    ],
+    answers: ["Likhith completed two internships. At Datavalley India with APSCHE, he studied machine learning and deep learning in May and June 2026. At Supraja Technologies, he worked on cybersecurity and vulnerability assessments in June and July 2025."],
     moreDetails:
       "Internships:\n• Data Science with AI at Datavalley India in collaboration with APSCHE, 1 May – 30 June 2026.\n• On-site Cybersecurity Intern at Supraja Technologies (June–July 2025).\n• Focus: Metasploit penetration testing, vulnerability analysis, ethical hacking & network hardening.\n• Related build: Secure Vault — AES-256-CBC folder encryption with Gmail API OTP delivery.",
     followUps: [
       { label: 'AI projects', q: 'What AI tools does Likhith use?' },
       { label: 'Résumé', q: 'Show me the resume' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -191,7 +185,7 @@ const KB = [
     actions: [{ type: 'resume', label: 'View Resume' }],
     followUps: [
       { label: 'Experience', q: 'Tell me about your experience' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -200,9 +194,7 @@ const KB = [
     phrases: ['what projects', 'featured projects', 'your work', 'key projects'],
     keywords: ['project', 'projects', 'portfolio', 'built'],
     weight: 2,
-    answers: [
-      "Likhith built AuraMusic (music player for Android, desktop & TV with 150+ downloads), OwnDocs (offline Android document scanner, exact-KB PDF compressor & .docx editor), SV Care Diagnostics for bilingual lab bookings, and Kiosk Vision.",
-    ],
+    answers: ["I’d start with AuraMusic to see how Likhith handles real-time audio, or OwnDocs to see how he builds offline mobile tools. If you’re evaluating client work, look at SV Care Diagnostics for bilingual lab bookings."],
     followUps: [
       { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
       { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
@@ -214,11 +206,9 @@ const KB = [
     phrases: ['tech stack', 'programming languages', 'what skills'],
     keywords: ['skill', 'skills', 'tech', 'stack', 'language', 'languages', 'framework', 'frameworks', 'frontend', 'backend', 'tools'],
     weight: 3,
-    answers: [
-      "Tech stack:\n• Mobile: Kotlin, Jetpack Compose, Compose Multiplatform, Media3 / ExoPlayer\n• Web: React, Next.js, Vite, Tailwind CSS, Framer Motion, PWA\n• Backend: Go, WebSockets, Firebase, Supabase, Node.js\n• AI / ML: Python, LangChain, RAG, Sarvam AI, scikit-learn, Ollama\n• Security: Metasploit, AES-256, Ethical Hacking",
-    ],
+    answers: ["Likhith uses Kotlin and Compose for mobile apps, React and Next.js for websites, and Python for AI features. For a concrete backend example, he used Go and WebSockets to keep AuraMusic listeners in sync."],
     followUps: [
-      { label: 'Projects', q: 'What projects did you build?' },
+      { label: 'Projects', q: 'What has Likhith built?' },
       { label: 'AI Tools', q: 'What AI tools do you use?' },
     ],
   },
@@ -227,9 +217,7 @@ const KB = [
     phrases: ['ai tools', 'machine learning', 'rag pipeline', 'local llm'],
     keywords: ['ai', 'llm', 'llms', 'langchain', 'rag', 'ollama', 'sarvam', 'llama', 'ml'],
     weight: 2,
-    answers: [
-      "Likhith builds applied AI tools using Python, LangChain, RAG pipelines, Sarvam AI voice APIs, scikit-learn (K-Means & SHAP in CampusIQ), and local LLMs via Ollama/Llama.",
-    ],
+    answers: ["One example is his department assistant. Instead of asking students to search through circulars and syllabi, it retrieves relevant passages to answer questions. For Kiosk Vision, he used voice, text recognition and gestures to make shopping more accessible."],
     followUps: [
       { label: 'CampusIQ', q: 'Tell me about CampusIQ' },
       { label: 'StudentHub', q: 'Tell me about StudentHub' },
@@ -240,9 +228,7 @@ const KB = [
     phrases: ['where do you study', 'your college', 'your degree'],
     keywords: ['education', 'college', 'study', 'degree', 'btech', 'nbkrist', 'school', 'cgpa', 'grades', 'university', 'batch'],
     weight: 3,
-    answers: [
-      "Education:\n• B.Tech in AI & Data Science — NBKRIST, Vidyanagar (2023–2027) · CGPA: 7.5 / 10\n• Intermediate MPC — Vamsi Junior College, Srikalahasti (2021–2023)\n• SSC — RPBS ZP High School, Srikalahasti (2020)",
-    ],
+    answers: ["Likhith is studying AI and Data Science at NBKRIST in Andhra Pradesh. His B.Tech runs from 2023 to 2027, and his listed CGPA is 7.5 out of 10."],
     followUps: [
       { label: 'Hackathons', q: 'Tell me about your hackathon achievements' },
       { label: 'Experience', q: 'Tell me about your experience' },
@@ -253,7 +239,7 @@ const KB = [
     phrases: ['why hire', 'why should i hire', 'open to work', 'available for internships', 'looking for work'],
     keywords: ['hiring', 'availability', 'available'],
     weight: 4,
-    answers: ['Likhith is open to internships, freelance projects and engineering roles. He built AuraMusic for Android, desktop and TV, and a bilingual booking site for SV Care Diagnostics.'],
+    answers: ["Yes, Likhith is open to internships and freelance projects. If you have a role in mind, I can help you compare its requirements with his work or draft a message to him."],
     actions: [{ type: 'contact', label: 'Contact Likhith' }, { type: 'resume', label: 'View résumé' }],
     followUps: [{label: 'Projects', q: 'What projects has Likhith built?'}, {label: 'Internships', q: 'Where has Likhith interned?'}],
   },
@@ -285,8 +271,8 @@ const KB = [
       "Connect with Kami Likhith:\n• GitHub: https://github.com/likhith3035\n• LinkedIn: https://linkedin.com/in/likhith-kami\n• Instagram: https://www.instagram.com/lucky__likhith/ (@lucky__likhith)",
     ],
     followUps: [
-      { label: 'Contact', q: 'How can I contact you?' },
-      { label: 'Projects', q: 'What projects did you build?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
+      { label: 'Projects', q: 'What has Likhith built?' },
     ],
   },
   {
@@ -300,9 +286,9 @@ const KB = [
     moreDetails:
       "More about Kami Likhith:\n• Based in Srikalahasti, Andhra Pradesh, India (IST / UTC+05:30).\n• B.Tech AI & Data Science @ NBKRIST (2023–2027) · CGPA: 7.5 / 10.\n• Data Science with AI at Datavalley India (May–June 2026) and cybersecurity at Supraja Technologies (June–July 2025).\n• 2nd Prize at IEEE-CIS Chatbot Buildathon (TECHTATVA 2K25) & HackPrix Season 3 National Finalist.\n• Flagship project: AuraMusic v3.5.0 (400K+ lines, 150+ downloads across Android, Desktop & TV).\n• Open to internships, freelance projects, and software engineering roles.",
     followUps: [
-      { label: 'Projects', q: 'What projects did you build?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Projects', q: 'What has Likhith built?' },
+      { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -315,7 +301,7 @@ const KB = [
     ],
     followUps: [
       { label: 'Education', q: 'Where do you study?' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -325,12 +311,12 @@ const KB = [
     weight: 1,
     exactOnly: true,
     answers: [
-      "Hey! I'm Likhith's portfolio assistant. Ask me about AuraMusic, his projects, tech stack, hackathons, resume, or how to contact him.",
+      "Hi! I’m Likhith’s assistant. Are you here to explore his work, discuss a role, or get in touch?",
     ],
     followUps: [
-      { label: 'Projects', q: 'What projects did you build?' },
-      { label: 'Tech Stack', q: 'What is your tech stack?' },
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Projects', q: 'What has Likhith built?' },
+      { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
     ],
   },
   {
@@ -340,19 +326,19 @@ const KB = [
     weight: 1,
     exactOnly: true,
     answers: [
-      "Glad I could help! Feel free to reach out to Likhith anytime.",
+      "You’re welcome! If you’d like to follow up with Likhith, I can help you draft a message.",
     ],
     followUps: [
-      { label: 'Contact', q: 'How can I contact you?' },
+      { label: 'Contact', q: 'How can I reach Likhith?' },
       { label: 'View Resume', q: 'Show me your resume' },
     ],
   },
 ];
 
 const DEFAULT_FOLLOWUPS = [
-  { label: 'Projects', q: 'What projects did you build?' },
-  { label: 'Tech Stack', q: 'What is your tech stack?' },
-  { label: 'Contact', q: 'How can I contact you?' },
+  { label: 'Projects', q: 'What has Likhith built?' },
+  { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
+  { label: 'Contact', q: 'How can I reach Likhith?' },
 ];
 
 function escapeRegex(str) {
@@ -408,7 +394,7 @@ const FOLLOW_UP_MORE_RE = /^(?:even\s+more|more|more\s+please|more\s+info|more\s
 
 function getFallbackReply() {
   return {
-    text: "I can help with Kami Likhith's projects (AuraMusic, CampusIQ, SV Care, StudentHub, Secure Vault), tech stack, hackathons, experience, resume, or contact details.",
+    text: "I don’t have that detail in Likhith’s portfolio. I can show you a related project or help you ask him directly.",
     followUps: DEFAULT_FOLLOWUPS,
     actions: [],
     source: 'instant',
@@ -444,7 +430,7 @@ function formatText(text) {
 
 const prompts = [
   { icon: FiMail, label: 'Is Likhith available for work?', topic: 'availability' },
-  { icon: FiGrid, label: 'What has Likhith built?', topic: 'projects' },
+  { icon: FiGrid, label: 'Which project should I look at first?', topic: 'projects' },
   { icon: FiBriefcase, label: 'Where has he interned?', topic: 'experience' },
   { icon: FiCode, label: 'Which tools does he use?', topic: 'skills' },
   { icon: FiSmartphone, label: 'How does AuraMusic work?', topic: 'auramusic' },
@@ -468,7 +454,7 @@ function sessionValue(key, fallback) {
 
 const STORAGE_KEY = 'likhith_portfolio_chat_v1';
 
-export default function ChatBot({ onProject, onContact, onEducation }) {
+export default function ChatBot({ blocked, onProject, onContact, onEducation }) {
   const panelRef = useRef(null);
   const [shared] = useState(sharedIds);
   const [shortlist, setShortlist] = useState(() => shared.length ? shared : projectIds(sessionValue('guide.saved', [])));
@@ -510,7 +496,7 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
       return [];
     }
   });
-  const [starters, setStarters] = useState(choosePrompts);
+  const [starters, setStarters] = useState(() => [prompts[1], prompts[0], prompts[2]]);
   const [input, setInput] = useState(() => {
     const draft = sessionValue('guide.draft','');
     return typeof draft === 'string' && !checkQuestion(draft) ? draft.slice(0, MAX_INPUT_LEN) : '';
@@ -662,14 +648,14 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
       return [
         { label: 'AuraMusic', q: 'Tell me about AuraMusic' },
         { label: 'OwnDocs APK size?', q: 'What is the OwnDocs APK size?' },
-        { label: 'Tech Stack', q: 'What is your tech stack?' },
+        { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
       ];
     }
     if (/auramusic/.test(ctx)) {
       return [
         { label: 'OwnDocs', q: 'Tell me about OwnDocs' },
         { label: 'Codebase Scale', q: 'How many lines of code does AuraMusic have?' },
-        { label: 'Tech Stack', q: 'What is your tech stack?' },
+        { label: 'Tech Stack', q: 'Which tools does Likhith use?' },
       ];
     }
     if (/campusiq|studenthub|sv\s*care/.test(ctx)) {
@@ -682,7 +668,7 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
     if (/88854|kamilikhith@gmail|contact|send\s+(?:hi|message)/.test(ctx)) {
       return [
         { label: 'View Resume', q: 'Show me your resume' },
-        { label: 'Projects', q: 'What projects did you build?' },
+        { label: 'Projects', q: 'What has Likhith built?' },
         { label: 'Availability', q: 'Is Likhith available for internships or freelance?' },
       ];
     }
@@ -690,7 +676,7 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
       return [
         { label: 'Why hire Likhith?', q: 'Why should I hire Likhith?' },
         { label: 'Resume', q: 'Show me your resume' },
-        { label: 'Projects', q: 'What projects did you build?' },
+        { label: 'Projects', q: 'What has Likhith built?' },
       ];
     }
     return fallbackEntry?.followUps || DEFAULT_FOLLOWUPS;
@@ -768,7 +754,12 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
       ? KB.find(item => item.id === base.at(-1)?.topicId)
       : null;
     const localReply = () => {
-      if (previous?.moreDetails) return formatEntryReply(previous, { detailed: true });
+      if (previous?.moreDetails) {
+        const reply = formatEntryReply(previous, { detailed: true });
+        const last = base.at(-1);
+        if (last?.tourStep && last.tourStep < 3) reply.followUps = [last.followUps[0], ...reply.followUps];
+        return reply;
+      }
       return entry ? formatEntryReply(entry) : getFallbackReply();
     };
     const finish = reply => {
@@ -786,9 +777,10 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
       setTyping(false);
     };
 
-    const direct = !topic && portfolioReply(text);
+    const tour = !topic && tourReply(text);
+    const direct = tour || (!topic && portfolioReply(text));
     const customized = language !== 'English' || depth !== 'Brief';
-    if (direct && !customized) {
+    if (direct && (!customized || (tour && language === 'English'))) {
       finish(direct);
       return;
     }
@@ -811,8 +803,9 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
           text: data.reply,
           topicId: direct?.topicId || entry?.id,
           projects: direct?.projects,
-          followUps: data.followUps?.length ? data.followUps : getSmartFollowUps(data.reply, text, entry),
-          actions: getSmartActions(data.reply, text, entry),
+          tourStep: tour?.tourStep,
+          followUps: tour?.followUps || (data.followUps?.length ? data.followUps : getSmartFollowUps(data.reply, text, entry)),
+          actions: tour?.actions || getSmartActions(data.reply, text, entry),
           source: data.provider === 'guardrail' ? 'instant' : 'ai',
         });
       } else {
@@ -829,29 +822,9 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
 
   return (
     <>
-      {/* ── Trigger button ── */}
-      <motion.button
-        ref={triggerRef}
-        aria-expanded={open}
-        aria-controls={open ? "portfolio-chat" : undefined}
-        onClick={() => setOpen((v) => !v)}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        className="portfolio-assistant-toggle fixed bottom-20 right-4 md:bottom-5 md:right-5 z-[90] w-14 h-14 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.25)] flex items-center justify-center text-xl transition-colors duration-200 cursor-pointer"
-        aria-label={open ? 'Close portfolio assistant' : 'Open portfolio assistant'}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={open ? 'close' : 'open'}
-            initial={{ rotate: -80, opacity: 0, scale: 0.5 }}
-            animate={{ rotate: 0, opacity: 1, scale: 1 }}
-            exit={{ rotate: 80, opacity: 0, scale: 0.5 }}
-            transition={{ duration: 0.18 }}
-          >
-            {open ? <FaTimes size={17} /> : <FaCommentDots size={17} />}
-          </motion.span>
-        </AnimatePresence>
-      </motion.button>
+      <AssistantLauncher open={open} blocked={blocked} fresh={welcome && !input && !shared.length}
+        triggerRef={triggerRef} toggle={() => setOpen(v => !v)}
+        startTour={() => { show('chat'); setOpen(true); send(tourStart, { fromChip: true }); }} />
 
       <GuideContext.Provider value={{ shortlist, setShortlist }}>
       <AnimatePresence>
@@ -870,8 +843,8 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
             <header className="chat-heading">
               <img src="/likhith.webp" width="39" height="39" alt="" />
               <div>
-                <h3>Kami Likhith</h3>
-                <p>Portfolio guide</p>
+                <h3>Likhith’s assistant</h3>
+                <p>Guide to Kami Likhith’s work</p>
               </div>
               <button onClick={() => setExpanded(v => !v)} aria-label={expanded ? 'Compact view' : 'Expand chat'} title={expanded ? 'Compact view' : 'Expand chat'}>{expanded ? <FiMinimize2 /> : <FiMaximize2 />}</button>
               <button onClick={() => show(view === 'options' ? 'chat' : 'options')} aria-label="Conversation options" aria-pressed={view === 'options'} title="Conversation options"><FiMoreHorizontal /></button>
@@ -900,10 +873,10 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
             <div hidden={view !== 'chat'} ref={logRef} role="log" aria-label="Conversation" className="chat-log">
               {welcome && (
                 <div className="chat-greeting">
-                  <h4>Ask about Likhith<span>.</span></h4>
-                  <p>Explore his projects, experience and technical skills.</p>
+                  <h4>Hi, how can I help<span>?</span></h4>
+                  <p>I can show you Likhith’s projects, match his skills to a role, or help you get in touch.</p>
                   <div className="chat-suggestions-title">
-                    <span>Suggested questions</span>
+                    <button className="guide-start" onClick={() => send(tourStart, { fromChip: true })}>Take a quick tour <FiArrowUpRight /></button>
                     <button type="button" onClick={() => setStarters(choosePrompts)}><FiShuffle /> Shuffle</button>
                   </div>
                   <div className="chat-prompts">
@@ -921,6 +894,7 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
               )}
               {messages.map((msg, i) => {
                 const isLastBot = msg.from === 'bot' && i === messages.length - 1;
+                const nextStep = isLastBot && msg.tourStep < 3 && msg.followUps?.[0];
                 return (
                   <div key={i} id={'chat-message-' + i} tabIndex={-1} className="space-y-2">
                     <motion.div
@@ -933,6 +907,10 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
                       <div
                         className={msg.from === 'user' ? 'chat-question' : 'chat-answer'}
                       >
+                        {msg.tourStep && <div className="guide-progress">
+                          Project {msg.tourStep} of 3
+                          {nextStep && <button onClick={() => send(nextStep.q, { fromChip: true })}>{nextStep.label} <FiArrowUpRight /></button>}
+                        </div>}
                         {msg.from === 'bot' ? formatText(msg.text) : msg.text}
                         {msg.from === 'bot' && (
                           <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
@@ -985,7 +963,7 @@ export default function ChatBot({ onProject, onContact, onEducation }) {
                         transition={{ delay: 0.12 }}
                         className="chat-followups flex flex-wrap gap-1.5 justify-start"
                       >
-                        {msg.followUps.map((chip, idx) => (
+                        {msg.followUps.slice(nextStep ? 1 : 0).map((chip, idx) => (
                           <button
                             key={idx}
                             onClick={() => send(chip.q, { fromChip: true })}

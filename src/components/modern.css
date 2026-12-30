@@ -145,7 +145,6 @@
   .modern-results div,.modern-results div+div {padding:0 5px}
   .modern-results dd {font-size:clamp(18px,5vw,26px)}
   .modern-results dt {font-size:11px;text-wrap:balance}
-  .modern-header ~ .portfolio-assistant-toggle {bottom:10px;width:44px;height:44px}
 }
 @media(max-width:400px){
   .modern-brand {font-size:0;gap:0}

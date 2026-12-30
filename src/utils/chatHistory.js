@@ -11,7 +11,7 @@ export function tidyReply(message) {
     if (!chip?.label || !chip.q) continue;
     const label = displayName(chip.label.trim());
     const q = displayName(chip.q.trim());
-    const keys = [label, q].map(value => value.toLowerCase().replace(/\W+/g, ''));
+    const keys = [label, q].map(value => value.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ''));
     if (keys.some(key => seen.has(key))) continue;
     keys.forEach(key => seen.add(key));
     followUps.push({ label, q });

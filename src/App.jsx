@@ -150,6 +150,7 @@ export default function App() {
           />
         )}
         <ChatBot
+          blocked={!!(commandPaletteOpen || contactOpen || resumeOpen || activeCredential || matrix)}
           onEducation={index => aboutRef.current?.revealEducation(index)}
           onProject={project => projectsRef.current?.reveal(project)}
           onContact={message => { setContactDraft(message); setContactOpen(true); }}

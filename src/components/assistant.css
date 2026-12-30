@@ -241,3 +241,64 @@
   .chat-answer>span:last-child.flex {gap:3px;flex-wrap:wrap}
   .chat-tabs button {font-size:11px}
 }
+
+/* A quiet introduction, anchored to the same control in both portfolio views. */
+.guide-dock {
+  --guide-ink:#19191d;
+  --guide-card:#fffefa;
+  --guide-type:#19191d;
+  --guide-edge:#18181b20;
+  position:fixed;right:22px;bottom:22px;z-index:90;
+  display:flex;align-items:center;gap:14px;
+  font:600 14px/1.4 'Manrope Variable',sans-serif;
+}
+.dark .guide-dock {
+  --guide-card:#1b1b1e;
+  --guide-type:#fafafa;
+  --guide-edge:#ffffff24;
+}
+.guide-dock button {cursor:pointer}
+.guide-dock button:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.portfolio-assistant-toggle {
+  flex:none;display:grid;place-items:center;
+  width:60px;height:60px;border-radius:50%;
+  background:var(--guide-ink);color:var(--accent);
+  border:1px solid #ffffff30;
+  box-shadow:0 0 0 3px var(--guide-card),0 0 0 4px var(--guide-edge),0 6px 22px #0003;
+}
+.portfolio-assistant-toggle[aria-expanded=true] {color:#fafafa}
+.guide-mark {width:72%;height:72%;transform:translateY(-1px)}
+.guide-hello {
+  background:var(--guide-card);color:var(--guide-type);
+  box-shadow:0 10px 35px #0002,0 2px 5px #0001;
+  border:1px solid var(--guide-edge);
+  position:relative;border-radius:17px 17px 5px 17px;
+  padding:13px 42px 9px 16px;letter-spacing:-.025em;
+  max-width:calc(100vw - 122px);font-weight:750;
+}
+.guide-tour,.guide-dismiss {display:flex;align-items:center;justify-content:center}
+.guide-tour {font-weight:650;font-size:13px;gap:7px;min-height:29px;letter-spacing:-.01em}
+.guide-tour svg {color:var(--accent);stroke-width:2.5}
+.guide-tour:hover {text-decoration:underline;text-underline-offset:3px}
+.guide-dismiss {position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;opacity:.7}
+.guide-dismiss:hover {background:rgba(var(--accent-rgb),.12);opacity:1}
+.guide-progress {display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:750;letter-spacing:.09em;font-size:11px;text-transform:uppercase;margin-bottom:7px;color:var(--chat-secondary)}
+.guide-progress button {display:flex;align-items:center;gap:6px;color:var(--chat-ink);font-size:12px;letter-spacing:0;text-transform:none}
+.guide-progress button svg {color:var(--accent);font-size:15px}
+.chat-suggestions-title button.guide-start {padding-left:0;font-size:13px}
+.chat-heading img {width:39px;height:39px}
+@media(max-width:760px) {
+  .guide-dock {bottom:calc(14px + env(safe-area-inset-bottom));right:15px;gap:11px}
+  .portfolio-assistant-toggle {width:50px;height:50px}
+  .guide-hello {max-width:calc(100vw - 92px);font-size:13px;padding:10px 34px 6px 13px}
+  .guide-tour {font-size:12px;min-height:30px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .guide-hello {animation:guide-arrival .28s ease-out;transform-origin:right bottom}
+  .guide-mark,.guide-tour svg {transition:transform .22s ease}
+  .portfolio-assistant-toggle:hover .guide-mark {transform:translateY(-2px) rotate(-8deg)}
+  .guide-tour:hover svg {transform:translateX(3px)}
+  .guide-eyes {transform-origin:24px 20px;animation:guide-blink 3s 1}
+  @keyframes guide-blink {0%,56%,63%,100%{transform:scaleY(1)}59%{transform:scaleY(.12)}}
+  @keyframes guide-arrival {from{opacity:0;transform:translate(6px,6px) scale(.96)}}
+}

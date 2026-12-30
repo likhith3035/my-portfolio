@@ -138,9 +138,6 @@
   .paper-desk * {transition:none!important}
 }
 
-@media(max-width:960px){
-  .paper-desk ~ .portfolio-assistant-toggle {bottom:12px;width:44px;height:44px}
-}
 @media(min-width:741px) and (max-width:830px){
   .paper-intro h1 {font-size:76px}
   .paper-bio p {font-size:16px}
