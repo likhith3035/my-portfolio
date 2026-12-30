@@ -490,6 +490,9 @@ export default function ChatBot({
   const [ttsSupported, setTtsSupported] = useState(false);
   const recognitionRef = useRef(null);
   const speakTimerRef = useRef(null);
+  const audioRef = useRef(null);
+  const ttsAbortRef = useRef(null);
+  const audioCacheRef = useRef(new Map());
   const wasVoiceTurnRef = useRef(false);
   const latestSendRef = useRef(null);
   const beforeSend = useRef(null);
@@ -810,6 +813,8 @@ export default function ChatBot({
     return () => {
       if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
       if (hasTts) window.speechSynthesis.removeEventListener?.('voiceschanged', warmVoices);
+      try { ttsAbortRef.current?.abort(); } catch { /* ignore */ }
+      try { audioRef.current?.pause(); } catch { /* ignore */ }
       try { recognitionRef.current?.abort(); } catch { /* ignore */ }
       try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     };
@@ -822,22 +827,21 @@ export default function ChatBot({
       clearTimeout(speakTimerRef.current);
       speakTimerRef.current = null;
     }
+    try { ttsAbortRef.current?.abort(); } catch { /* ignore */ }
+    ttsAbortRef.current = null;
+    if (audioRef.current) {
+      try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch { /* ignore */ }
+      audioRef.current = null;
+    }
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     setSpeakingIdx(null);
   };
 
-  const speakText = (text, idx) => {
-    if (!ttsSupported || typeof window === 'undefined' || !window.speechSynthesis) return;
-    const spoken = String(text || '')
-      .replace(/https?:\/\/\S+/g, '')
-      .replace(/[•▹]/g, ', ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 500);
-    if (!spoken) return;
-
-    stopSpeaking();
-    // Small delay after cancel() prevents Chrome from silently dropping the new utterance.
+  const fallbackBrowserSpeak = (spoken, idx) => {
+    if (!ttsSupported || typeof window === 'undefined' || !window.speechSynthesis) {
+      setSpeakingIdx(null);
+      return;
+    }
     speakTimerRef.current = setTimeout(() => {
       try {
         window.speechSynthesis.resume?.();
@@ -854,12 +858,80 @@ export default function ChatBot({
         if (match) utter.voice = match;
         utter.onend = () => setSpeakingIdx(null);
         utter.onerror = () => setSpeakingIdx(null);
-        setSpeakingIdx(idx);
         window.speechSynthesis.speak(utter);
       } catch {
         setSpeakingIdx(null);
       }
     }, 65);
+  };
+
+  const playAudioUrl = (url, idx) => {
+    const audio = new Audio(url);
+    audioRef.current = audio;
+    audio.onended = () => {
+      if (audioRef.current === audio) audioRef.current = null;
+      setSpeakingIdx(null);
+    };
+    audio.onerror = () => {
+      if (audioRef.current === audio) audioRef.current = null;
+      setSpeakingIdx(null);
+    };
+    audio.play().catch(() => setSpeakingIdx(null));
+  };
+
+  const speakText = async (text, idx) => {
+    const spoken = String(text || '')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[•▹]/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 420);
+    if (!spoken) return;
+
+    stopSpeaking();
+    setSpeakingIdx(idx);
+
+    // 1. Check in-memory audio cache first (0ms replay, 0 quota used)
+    const cacheKey = `${language}:${spoken}`;
+    const cachedUrl = audioCacheRef.current.get(cacheKey);
+    if (cachedUrl) {
+      playAudioUrl(cachedUrl, idx);
+      return;
+    }
+
+    // 2. Try free neural Gemini TTS (/api/tts) for natural Indian English & Telugu
+    const controller = new AbortController();
+    ttsAbortRef.current = controller;
+    try {
+      const res = await fetch('/api/tts', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: spoken, language }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
+      if (res.ok && data?.audio) {
+        const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
+        const blob = new Blob([bytes], { type: data.mimeType || 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        if (audioCacheRef.current.size > 20) {
+          const oldest = audioCacheRef.current.keys().next().value;
+          URL.revokeObjectURL(audioCacheRef.current.get(oldest));
+          audioCacheRef.current.delete(oldest);
+        }
+        audioCacheRef.current.set(cacheKey, url);
+        playAudioUrl(url, idx);
+        return;
+      }
+    } catch {
+      if (controller.signal.aborted) return;
+    } finally {
+      if (ttsAbortRef.current === controller) ttsAbortRef.current = null;
+    }
+
+    // 3. Fallback to browser TTS only if neural API is unavailable
+    fallbackBrowserSpeak(spoken, idx);
   };
 
   const toggleSpeak = (text, idx) => {
@@ -1218,18 +1290,16 @@ export default function ChatBot({
                         {msg.from === 'bot' && (
                           <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
                             <MessageTools msg={msg} update={change => setMessages(prev => prev.map((m,j) => j === i ? {...m,...change} : m))} />
-                            {ttsSupported && (
-                              <button
-                                type="button"
-                                className="ce-control"
-                                aria-label={speakingIdx === i ? 'Stop reading aloud' : 'Read reply aloud'}
-                                aria-pressed={speakingIdx === i}
-                                onClick={() => toggleSpeak(msg.text, i)}
-                              >
-                                {speakingIdx === i ? <FiVolumeX /> : <FiVolume2 />}
-                                <span>{speakingIdx === i ? 'Stop' : 'Listen'}</span>
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              className="ce-control"
+                              aria-label={speakingIdx === i ? 'Stop reading aloud' : 'Read reply aloud'}
+                              aria-pressed={speakingIdx === i}
+                              onClick={() => toggleSpeak(msg.text, i)}
+                            >
+                              {speakingIdx === i ? <FiVolumeX /> : <FiVolume2 />}
+                              <span>{speakingIdx === i ? 'Stop' : 'Listen'}</span>
+                            </button>
                             {isLastBot && <button type="button" className="ce-control" disabled={!!cooldownUntil} onClick={() => send(messages[i-1].text, { index: i-1 })}><FiRefreshCw /> Retry</button>}
                             <button
                               type="button"
