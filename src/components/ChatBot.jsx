@@ -18,7 +18,7 @@ import './assistant.css';
 import ChatExplore, { AnswerEvidence } from './ChatExplore';
 import { portfolioReply } from '../utils/portfolioEvidence';
 import { FiMaximize2, FiMinimize2, FiEdit2, FiRefreshCw, FiSquare } from 'react-icons/fi';
-import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX } from 'react-icons/fi';
+import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX, FiMic, FiMicOff, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import { FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
 
 const MAX_INPUT_LEN = 400;
@@ -484,6 +484,11 @@ export default function ChatBot({
   const [editing, setEditing] = useState(null);
   const [generation, setGeneration] = useState(0);
   const [copyError, setCopyError] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState(null);
+  const [speechSupported, setSpeechSupported] = useState(false);
+  const [ttsSupported, setTtsSupported] = useState(false);
+  const recognitionRef = useRef(null);
   const beforeSend = useRef(null);
   const exploreRef = useRef(null);
   function show(next) {
@@ -788,7 +793,119 @@ export default function ChatBot({
     setCooldownUntil(0);
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    setSpeechSupported(Boolean(window.SpeechRecognition || window.webkitSpeechRecognition));
+    setTtsSupported(Boolean(window.speechSynthesis));
+    return () => {
+      try { recognitionRef.current?.abort(); } catch { /* ignore */ }
+      try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+    };
+  }, []);
+
+  const LANG_LOCALE = { English: 'en-IN', Telugu: 'te-IN', Hindi: 'hi-IN' };
+
+  const stopSpeaking = () => {
+    try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
+    setSpeakingIdx(null);
+  };
+
+  const toggleSpeak = (text, idx) => {
+    if (!ttsSupported) return;
+    if (speakingIdx === idx) {
+      stopSpeaking();
+      return;
+    }
+    stopSpeaking();
+    const spoken = text
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/[•▹]/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!spoken) return;
+    try {
+      const utter = new SpeechSynthesisUtterance(spoken);
+      const locale = LANG_LOCALE[language] || 'en-IN';
+      utter.lang = locale;
+      utter.rate = 1.02;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const match =
+        voices.find((v) => v.lang?.toLowerCase() === locale.toLowerCase()) ||
+        voices.find((v) => v.lang?.toLowerCase().startsWith(locale.slice(0, 2)));
+      if (match) utter.voice = match;
+      utter.onend = () => setSpeakingIdx(null);
+      utter.onerror = () => setSpeakingIdx(null);
+      setSpeakingIdx(idx);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      setSpeakingIdx(null);
+    }
+  };
+
+  const toggleVoiceInput = () => {
+    if (!speechSupported || typing) return;
+    if (listening) {
+      try { recognitionRef.current?.stop(); } catch { /* ignore */ }
+      setListening(false);
+      return;
+    }
+    stopSpeaking();
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) return;
+
+    try {
+      const rec = new SpeechRec();
+      rec.lang = LANG_LOCALE[language] || 'en-IN';
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      let finalText = '';
+      rec.onstart = () => {
+        setNotice('Listening… speak now');
+        setListening(true);
+      };
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        setInput((finalText + interim).slice(0, MAX_INPUT_LEN));
+      };
+      rec.onerror = (event) => {
+        setListening(false);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setNotice('Microphone access denied. Allow mic permission or type your question.');
+        } else if (event.error === 'no-speech') {
+          setNotice('No speech heard — try again or type your message.');
+        } else if (event.error !== 'aborted') {
+          setNotice('Voice input unavailable right now. Please type instead.');
+        }
+      };
+      rec.onend = () => {
+        setListening(false);
+        recognitionRef.current = null;
+        const spokenQuery = finalText.trim().slice(0, MAX_INPUT_LEN);
+        if (spokenQuery) {
+          setNotice('');
+          send(spokenQuery, { index: editing });
+        }
+      };
+
+      recognitionRef.current = rec;
+      rec.start();
+    } catch {
+      setListening(false);
+      setNotice('Voice input could not start. Please type your message.');
+    }
+  };
+
   const resetChat = () => {
+    try { recognitionRef.current?.abort(); } catch { /* ignore */ }
+    setListening(false);
+    stopSpeaking();
     setEditing(null);
     setGeneration(n => n + 1);
     setNotice('');
@@ -981,7 +1098,7 @@ export default function ChatBot({
               </div>
               <button onClick={() => setExpanded(v => !v)} aria-label={expanded ? 'Compact view' : 'Expand chat'} title={expanded ? 'Compact view' : 'Expand chat'}>{expanded ? <FiMinimize2 /> : <FiMaximize2 />}</button>
               <button onClick={() => show(view === 'options' ? 'chat' : 'options')} aria-label="Conversation options" aria-pressed={view === 'options'} title="Conversation options"><FiMoreHorizontal /></button>
-              <button onClick={() => { setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }} aria-label="Close chat"><FiX /></button>
+              <button onClick={() => { stopSpeaking(); try { recognitionRef.current?.abort(); } catch { /* ignore */ } setListening(false); setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }} aria-label="Close chat"><FiX /></button>
             </header>
             <div className="chat-tabs">
               <button aria-pressed={view === 'chat'} onClick={() => show('chat')}>Conversation</button>
@@ -1048,6 +1165,18 @@ export default function ChatBot({
                         {msg.from === 'bot' && (
                           <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
                             <MessageTools msg={msg} update={change => setMessages(prev => prev.map((m,j) => j === i ? {...m,...change} : m))} />
+                            {ttsSupported && (
+                              <button
+                                type="button"
+                                className="ce-control"
+                                aria-label={speakingIdx === i ? 'Stop reading aloud' : 'Read reply aloud'}
+                                aria-pressed={speakingIdx === i}
+                                onClick={() => toggleSpeak(msg.text, i)}
+                              >
+                                {speakingIdx === i ? <FiVolumeX /> : <FiVolume2 />}
+                                <span>{speakingIdx === i ? 'Stop' : 'Listen'}</span>
+                              </button>
+                            )}
                             {isLastBot && <button type="button" className="ce-control" disabled={!!cooldownUntil} onClick={() => send(messages[i-1].text, { index: i-1 })}><FiRefreshCw /> Retry</button>}
                             <button
                               type="button"
@@ -1174,9 +1303,22 @@ export default function ChatBot({
                 value={input}
                 maxLength={MAX_INPUT_LEN}
                 onChange={(e) => { setInput(e.target.value); setNotice(''); }}
-                placeholder="Ask about Likhith’s work…"
+                placeholder={listening ? 'Listening…' : 'Ask about Likhith’s work…'}
                 aria-label="Message portfolio assistant"
               />
+              {speechSupported && !typing && (
+                <button
+                  key="mic"
+                  type="button"
+                  onClick={toggleVoiceInput}
+                  aria-label={listening ? 'Stop voice input' : 'Speak your question'}
+                  aria-pressed={listening}
+                  title={listening ? 'Stop listening' : `Voice input (${language})`}
+                  className={listening ? 'chat-mic chat-mic-active' : 'chat-mic'}
+                >
+                  {listening ? <FiMicOff /> : <FiMic />}
+                </button>
+              )}
               {typing ? <button key="stop" type="button" aria-label="Stop reply" onClick={stop}><FiSquare /></button> :
                 <button key="send" type="submit" disabled={!canSend} aria-label="Send message"><FiArrowUp /></button>}
             </form>}

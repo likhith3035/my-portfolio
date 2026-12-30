@@ -298,6 +298,20 @@
   margin-left:2px;padding-left:6px;border-left:1px solid currentColor;
   font-size:10px;text-transform:uppercase;letter-spacing:.05em;text-decoration:underline;
 }
+.chat-composer button.chat-mic {
+  color:var(--chat-secondary);background:transparent;
+  transition:background .15s,color .15s,box-shadow .2s;
+}
+.chat-composer button.chat-mic:hover {background:var(--chat-soft);color:var(--chat-ink)}
+.chat-composer button.chat-mic-active {
+  color:#fff;background:#ef4444;
+  box-shadow:0 0 0 4px rgba(239,68,68,.24);
+  animation:chatMicPulse 1.2s ease-in-out infinite;
+}
+@keyframes chatMicPulse {
+  0%,100% {box-shadow:0 0 0 3px rgba(239,68,68,.24)}
+  50% {box-shadow:0 0 0 7px rgba(239,68,68,.08)}
+}
 @media(max-width:760px) {
   .guide-dock {bottom:calc(14px + env(safe-area-inset-bottom));right:15px;gap:11px}
   .portfolio-assistant-toggle {width:50px;height:50px}
