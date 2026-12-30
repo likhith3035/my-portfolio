@@ -841,7 +841,7 @@ export default function ChatBot({ blocked, onProject, onContact, onEducation }) 
             className={expanded ? 'chat-panel chat-expanded' : 'chat-panel'}
           >
             <header className="chat-heading">
-              <img src="/likhith.webp" width="39" height="39" alt="" />
+              <img src="/likhith-avatar.webp" width="42" height="42" alt="Kami Likhith" />
               <div>
                 <h3>Likhith’s assistant</h3>
                 <p>Guide to Kami Likhith’s work</p>

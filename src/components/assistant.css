@@ -27,7 +27,7 @@
   gap:10px;padding:16px 17px;border-bottom:1px solid var(--chat-line);
   background:linear-gradient(120deg,rgba(var(--accent-rgb),.085),transparent 60%);
 }
-.chat-heading img {border-radius:50%;border:1px solid var(--chat-line)}
+.chat-heading img {border-radius:50%;border:1px solid var(--chat-line);background:#f3f4f6;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .chat-heading div {margin-right:auto}
 .chat-heading h3 {font-size:16px;letter-spacing:-.035em;font-weight:800}
 .chat-heading p {color:var(--chat-secondary);font-size:12px}
@@ -89,7 +89,7 @@
   .chat-prompts button {font-size:13px;padding:10px}
   .chat-composer {margin:6px 10px 10px}
 }
-.chat-heading img {height:39px;object-fit:cover;object-position:center 20%}
+.chat-heading img {height:42px;object-fit:cover;object-position:center}
 .chat-greeting p {margin:8px 0 10px}
 .chat-suggestions-title {
   display:flex;align-items:center;justify-content:space-between;
@@ -286,7 +286,7 @@
 .guide-progress button {display:flex;align-items:center;gap:6px;color:var(--chat-ink);font-size:12px;letter-spacing:0;text-transform:none}
 .guide-progress button svg {color:var(--accent);font-size:15px}
 .chat-suggestions-title button.guide-start {padding-left:0;font-size:13px}
-.chat-heading img {width:39px;height:39px}
+.chat-heading img {width:42px;height:42px}
 @media(max-width:760px) {
   .guide-dock {bottom:calc(14px + env(safe-area-inset-bottom));right:15px;gap:11px}
   .portfolio-assistant-toggle {width:50px;height:50px}
