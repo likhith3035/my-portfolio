@@ -7,9 +7,9 @@ const ALLOWED_ORIGINS = new Set([
 const GEMINI_KEY_NAMES = ['GEMINI_API_KEY', 'GEMINI_API_KEY_1'];
 const TTS_MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
 const VOICE_BY_LANG = {
-  English: { voice: 'Kore', style: 'Read this aloud in a warm, natural, friendly Indian English voice:' },
-  Telugu: { voice: 'Kore', style: 'Read this aloud in a clear, warm, natural Telugu voice:' },
-  Hindi: { voice: 'Kore', style: 'Read this aloud in a clear, warm, natural Hindi voice:' },
+  English: 'Puck',
+  Telugu: 'Kore',
+  Hindi: 'Kore',
 };
 
 const MAX_TTS_CHARS = 420;
@@ -84,7 +84,7 @@ function cleanSpeechText(raw) {
 }
 
 async function fetchGeminiTts(text, language, apiKey, model) {
-  const cfg = VOICE_BY_LANG[language] || VOICE_BY_LANG.English;
+  const voice = VOICE_BY_LANG[language] || 'Kore';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
@@ -99,12 +99,12 @@ async function fetchGeminiTts(text, language, apiKey, model) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `${cfg.style}\n${text}` }] }],
+          contents: [{ parts: [{ text }] }],
           generationConfig: {
             responseModalities: ['AUDIO'],
             speechConfig: {
               voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: cfg.voice },
+                prebuiltVoiceConfig: { voiceName: voice },
               },
             },
           },
