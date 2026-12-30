@@ -1,5 +1,5 @@
 import { isPaperUrl } from './utils/viewMode';
-import React, { useEffect, useState, lazy, Suspense } from 'react';
+import React, { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -13,12 +13,19 @@ import { Analytics } from '@vercel/analytics/react';
 // Code-split modals, alternate views, and secondary overlays
 const ContactModal = lazy(() => import('./components/ContactModal'));
 const ChatBot = lazy(() => import('./components/ChatBot'));
+const MatrixRain = lazy(() => import('./components/MatrixRain'));
+const ConfettiOverlay = lazy(() => import('./components/ConfettiOverlay'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 const ResumeModal = lazy(() => import('./components/ResumeModal'));
 const CredentialModal = lazy(() => import('./components/CredentialModal'));
 const PaperfolioView = lazy(() => import('./components/PaperfolioView'));
 
 export default function App() {
+  const projectsRef = useRef(null);
+  const aboutRef = useRef(null);
+  const [matrix, setMatrix] = useState(false);
+  const [confetti, setConfetti] = useState(0);
+  const [contactDraft, setContactDraft] = useState('');
   const [contactOpen, setContactOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [activeCredential, setActiveCredential] = useState(null);
@@ -79,7 +86,7 @@ export default function App() {
   }, [accentTheme]);
 
   useEffect(() => {
-    window.__openContactModal = () => setContactOpen(true);
+    window.__openContactModal = () => { setContactDraft(''); setContactOpen(true); };
     window.__openResumeModal = () => setResumeOpen(true);
     window.__openCredentialModal = (cred) => setActiveCredential(cred);
     window.__openCommandPalette = () => setCommandPaletteOpen(true);
@@ -90,6 +97,18 @@ export default function App() {
       delete window.__openCommandPalette;
     };
   }, []);
+
+  useEffect(() => {
+    if (viewMode !== 'modern' || contactOpen || resumeOpen || activeCredential || matrix) return;
+    function toggleSearch(event) {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      if (document.querySelector('dialog[open]:not(.portfolio-search)')) return;
+      event.preventDefault();
+      if (!event.repeat) setCommandPaletteOpen(open => !open);
+    }
+    window.addEventListener('keydown', toggleSearch);
+    return () => window.removeEventListener('keydown', toggleSearch);
+  }, [viewMode, contactOpen, resumeOpen, activeCredential, matrix]);
 
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'));
 
@@ -110,9 +129,9 @@ export default function App() {
           <Navbar onToggleTheme={toggleTheme} />
           <main className="modern-page">
             <Hero />
-            <Projects />
+            <Projects ref={projectsRef} />
             <Experience />
-            <About />
+            <About ref={aboutRef} />
             <Support />
           </main>
           <Footer />
@@ -121,7 +140,7 @@ export default function App() {
       )}
 
       <Suspense fallback={null}>
-        {contactOpen && <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />}
+        {contactOpen && <ContactModal initialMessage={contactDraft} isOpen={contactOpen} onClose={() => setContactOpen(false)} />}
         {resumeOpen && <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />}
         {activeCredential && (
           <CredentialModal
@@ -130,10 +149,22 @@ export default function App() {
             onClose={() => setActiveCredential(null)}
           />
         )}
-        <ChatBot />
+        <ChatBot
+          onEducation={index => aboutRef.current?.revealEducation(index)}
+          onProject={project => projectsRef.current?.reveal(project)}
+          onContact={message => { setContactDraft(message); setContactOpen(true); }}
+        />
+      </Suspense>
+      <Suspense fallback={null}>
+        {matrix && <MatrixRain active onClose={() => setMatrix(false)} />}
+        {confetti > 0 && <ConfettiOverlay triggerCount={confetti} />}
         {commandPaletteOpen && (
           <CommandPalette
-            isOpen={commandPaletteOpen}
+            theme={theme}
+            onProject={project => projectsRef.current?.reveal(project)}
+            onEducation={index => aboutRef.current?.revealEducation(index)}
+            onTriggerMatrix={() => setMatrix(true)}
+            onTriggerConfetti={() => setConfetti(count => count + 1)}
             onClose={() => setCommandPaletteOpen(false)}
             onToggleTheme={toggleTheme}
             accentTheme={accentTheme}

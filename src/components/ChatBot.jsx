@@ -1,8 +1,15 @@
+import ChatOptions, { MessageTools } from './ChatOptions';
+import { FiMoreHorizontal } from 'react-icons/fi';
+import { checkQuestion, publicLink, checkedOutput } from '../utils/chatPolicy';
+import { GuideContext, projectIds, sharedIds, byId } from '../data/guide';
 import { MAX_EXCHANGES, restoreChat, tidyReply } from '../utils/chatHistory';
 import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import './assistant.css';
-import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiRotateCcw, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX } from 'react-icons/fi';
+import ChatExplore, { AnswerEvidence } from './ChatExplore';
+import { portfolioReply } from '../utils/portfolioEvidence';
+import { FiMaximize2, FiMinimize2, FiEdit2, FiRefreshCw, FiSquare } from 'react-icons/fi';
+import { FiArrowUp, FiArrowUpRight, FiBriefcase, FiCode, FiFileText, FiGrid, FiMail, FiShuffle, FiSmartphone, FiAward, FiBookOpen, FiShoppingCart, FiCpu, FiMapPin, FiX } from 'react-icons/fi';
 import { FaTimes, FaCommentDots, FaFileAlt, FaEnvelope, FaCopy, FaCheck, FaArrowDown } from 'react-icons/fa';
 
 const MAX_INPUT_LEN = 400;
@@ -415,6 +422,7 @@ function formatText(text) {
   return parts.map((part, i) => {
     if (part.startsWith('https://')) {
       const cleaned = part.replace(/[.,);:!?]+$/, '');
+      if (!publicLink(cleaned)) return <span key={i}>{part}</span>;
       const trailing = part.slice(cleaned.length);
       return (
         <span key={i}>
@@ -453,10 +461,48 @@ function choosePrompts(previous = []) {
   return Array.from({ length: 3 }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
 }
 
+function sessionValue(key, fallback) {
+  try { return JSON.parse(sessionStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+
 const STORAGE_KEY = 'likhith_portfolio_chat_v1';
 
-export default function ChatBot() {
+export default function ChatBot({ onProject, onContact, onEducation }) {
+  const panelRef = useRef(null);
+  const [shared] = useState(sharedIds);
+  const [shortlist, setShortlist] = useState(() => shared.length ? shared : projectIds(sessionValue('guide.saved', [])));
+  const [language,setLanguage] = useState('English');
+  const [depth,setDepth] = useState('Brief');
+  const [notice,setNotice] = useState('');
+  const [view, setView] = useState(shared.length ? 'saved' : 'chat');
+  const [expanded, setExpanded] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [generation, setGeneration] = useState(0);
+  const [copyError, setCopyError] = useState(false);
+  const beforeSend = useRef(null);
+  const exploreRef = useRef(null);
+  function show(next) {
+    setView(next);
+    if (exploreRef.current) exploreRef.current.scrollTop = 0;
+  }
+  function go(target) {
+    setOpen(false);
+    if (typeof target === 'string' && target.startsWith('education-')) {
+      onEducation(Number(target.split('-')[1]));
+    } else if (typeof target === 'string') {
+      const element = document.getElementById(target);
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView({ block: 'center' });
+    } else if (target.stack) onProject(target);
+    else window.__openCredentialModal(target);
+  }
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!shared.length) return;
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, [shared]);
   const [messages, setMessages] = useState(() => {
     try {
       return restoreChat(JSON.parse(sessionStorage.getItem(STORAGE_KEY)));
@@ -465,11 +511,20 @@ export default function ChatBot() {
     }
   });
   const [starters, setStarters] = useState(choosePrompts);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState(() => {
+    const draft = sessionValue('guide.draft','');
+    return typeof draft === 'string' && !checkQuestion(draft) ? draft.slice(0, MAX_INPUT_LEN) : '';
+  });
+  useEffect(() => {
+    try {
+      if (input && !checkQuestion(input)) sessionStorage.setItem('guide.draft', JSON.stringify(input));
+      else sessionStorage.removeItem('guide.draft');
+      sessionStorage.setItem('guide.saved',JSON.stringify(shortlist));
+    } catch { /* Storage is optional. */ }
+  }, [input,shortlist]);
   const [typing, setTyping] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const [cooldownUntil, setCooldownUntil] = useState(0);
-  const lastTopicIdRef = useRef(messages.at(-1)?.topicId);
   const logRef = useRef(null);
   const triggerRef = useRef(null);
   const pending = useRef(null);
@@ -494,7 +549,7 @@ export default function ChatBot() {
 
   useEffect(() => {
     const log = logRef.current;
-    if (!open || !log) return;
+    if (!open || !log || view !== 'chat') return;
     const latest = log.lastElementChild;
     if (welcome || !latest) {
       log.scrollTop = 0;
@@ -505,15 +560,32 @@ export default function ChatBot() {
     const start = question && question.offsetTop + log.clientHeight >= latest.offsetTop + Math.min(latest.offsetHeight, 180)
       ? question : latest;
     log.scrollTop = Math.max(0, start.offsetTop - 12);
-  }, [messages, typing, open, welcome]);
+  }, [messages, typing, open, welcome, view]);
 
   useEffect(() => {
     if (!open) return;
+    const viewport = window.visualViewport;
+    function fitPanel() {
+      const panel = panelRef.current;
+      if (!panel || !viewport) return;
+      panel.style.setProperty('--chat-screen', viewport.height + 'px');
+      panel.style.setProperty('--chat-offset', Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop) + 'px');
+      panel.classList.toggle('chat-keyboard', window.innerHeight - viewport.height > 100);
+    }
+    fitPanel();
+    viewport?.addEventListener('resize', fitPanel);
+    viewport?.addEventListener('scroll', fitPanel);
     const timer = setTimeout(() => {
       if (window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
     }, 180);
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (document.querySelector('dialog[open]')) return;
+      if ((event.ctrlKey || event.metaKey) && ['/', 'Enter'].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === '/') setView(v => v === 'options' ? 'chat' : 'options');
+        else setExpanded(v => !v);
+      }
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
         setOpen(false);
         triggerRef.current?.focus({ preventScroll: true });
       }
@@ -521,6 +593,8 @@ export default function ChatBot() {
     window.addEventListener('keydown', onKeyDown);
     return () => {
       clearTimeout(timer);
+      viewport?.removeEventListener('resize', fitPanel);
+      viewport?.removeEventListener('scroll', fitPanel);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
@@ -533,7 +607,7 @@ export default function ChatBot() {
     return () => clearTimeout(timer);
   }, [cooldownUntil]);
 
-  const handleAction = (type) => {
+  const handleAction = async (type) => {
     if (type === 'resume') {
       window.__openResumeModal?.();
       setOpen(false);
@@ -541,11 +615,11 @@ export default function ChatBot() {
       window.__openContactModal?.();
       setOpen(false);
     } else if (type === 'copy-email') {
-      navigator.clipboard?.writeText('kamilikhith@gmail.com');
+      try { await navigator.clipboard.writeText('kamilikhith@gmail.com'); } catch { setCopyError(true); return; }
       setCopiedKey('copy-email');
       setTimeout(() => setCopiedKey(null), 1800);
     } else if (type === 'copy-phone') {
-      navigator.clipboard?.writeText('+918885426155');
+      try { await navigator.clipboard.writeText('+918885426155'); } catch { setCopyError(true); return; }
       setCopiedKey('copy-phone');
       setTimeout(() => setCopiedKey(null), 1800);
     } else if (type.startsWith('scroll:')) {
@@ -622,11 +696,33 @@ export default function ChatBot() {
     return fallbackEntry?.followUps || DEFAULT_FOLLOWUPS;
   };
 
+  const stop = event => {
+    event.preventDefault();
+    pending.current?.abort();
+    pending.current = null;
+    setMessages(beforeSend.current.messages);
+    setInput(beforeSend.current.text);
+    setEditing(beforeSend.current.index);
+    setTyping(false);
+    setCooldownUntil(0);
+  };
+
   const resetChat = () => {
+    setEditing(null);
+    setGeneration(n => n + 1);
+    setNotice('');
+    setShortlist([]);
+    if (shared.length) {
+      const url = new URL(location.href);
+      url.searchParams.delete('work');
+      window.history.replaceState(window.history.state,'',url);
+    }
+    setCopyError(false);
+    show('chat');
+    beforeSend.current = null;
     pending.current?.abort();
     pending.current = null;
     setCooldownUntil(0);
-    lastTopicIdRef.current = null;
     setMessages([]);
     setStarters(choosePrompts);
     setCopiedKey(null);
@@ -635,20 +731,27 @@ export default function ChatBot() {
   };
 
   const copyReply = async (text, idx) => {
-    try { await navigator.clipboard.writeText(text); } catch { return; }
+    try { await navigator.clipboard.writeText(text); setCopyError(false); } catch { setCopyError(true); return; }
     setCopiedKey(`msg-${idx}`);
     setTimeout(() => setCopiedKey(null), 1600);
   };
 
-  const send = async (override, { fromChip = false, topic } = {}) => {
+  const send = async (override, { fromChip = false, topic, index = null } = {}) => {
     const text = (override ?? input).trim().slice(0, MAX_INPUT_LEN);
     if (!text || typing || pending.current) return;
     if (!fromChip && Date.now() < cooldownUntil) return;
 
+    const warning = checkQuestion(text);
+    setNotice(warning);
+    if (warning) return;
+    const base = index === null ? messages : messages.slice(0, index);
+    beforeSend.current = { messages, text, index };
+    setEditing(null);
+    setCopyError(false);
     const request = new AbortController();
     pending.current = request;
     const userMsg = { from: 'user', text };
-    const nextHistory = [...messages, userMsg]
+    const nextHistory = [...base, userMsg]
       .slice(-10)
       .map((m) => ({
         role: m.from === 'bot' ? 'assistant' : 'user',
@@ -656,13 +759,13 @@ export default function ChatBot() {
       }));
 
     setCopiedKey(null);
-    setMessages(prev => [...prev.slice(-2 * (MAX_EXCHANGES - 1)), userMsg]);
+    setMessages([...base.slice(-2 * (MAX_EXCHANGES - 1)), userMsg]);
     setInput('');
     setTyping(true);
 
     const entry = topic ? KB.find(item => item.id === topic) : matchLocalKB(text).entry;
     const previous = FOLLOW_UP_MORE_RE.test(text)
-      ? KB.find(item => item.id === lastTopicIdRef.current)
+      ? KB.find(item => item.id === base.at(-1)?.topicId)
       : null;
     const localReply = () => {
       if (previous?.moreDetails) return formatEntryReply(previous, { detailed: true });
@@ -670,14 +773,26 @@ export default function ChatBot() {
     };
     const finish = reply => {
       if (request.signal.aborted) return;
-      const message = tidyReply({ from: 'bot', ...reply });
-      lastTopicIdRef.current = message.topicId;
+      beforeSend.current = null;
+      if (reply.source === 'instant' && language !== 'English') setNotice('Showing an available English answer.');
+      const related = reply.projects?.filter(byId) || [];
+      const followUps = reply.followUps?.length || !related.length ? reply.followUps : related.slice(0,2).map(id => {
+        const name = byId(id).title;
+        return { label: 'About ' + name, q: 'How does ' + name + ' work?' };
+      });
+      const message = tidyReply({ from: 'bot', ...reply, followUps });
       setMessages(prev => [...prev, message]);
       pending.current = null;
       setTyping(false);
     };
 
-    if (previous?.moreDetails || (entry && (fromChip || (entry.exactOnly && !text.includes(' '))))) {
+    const direct = !topic && portfolioReply(text);
+    const customized = language !== 'English' || depth !== 'Brief';
+    if (direct && !customized) {
+      finish(direct);
+      return;
+    }
+    if (!customized && (previous?.moreDetails || (entry && (fromChip || (entry.exactOnly && !text.includes(' ')))))) {
       setTimeout(() => finish(localReply()), 180);
       return;
     }
@@ -688,24 +803,25 @@ export default function ChatBot() {
         signal: request.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history: nextHistory.slice(0, -1) }),
+        body: JSON.stringify({ message: text, language, depth, history: nextHistory.slice(0, -1) }),
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok && data?.reply) {
+      if (res.ok && typeof data?.reply === 'string' && data.reply && checkedOutput(data.reply)) {
         finish({
           text: data.reply,
-          topicId: entry?.id,
+          topicId: direct?.topicId || entry?.id,
+          projects: direct?.projects,
           followUps: data.followUps?.length ? data.followUps : getSmartFollowUps(data.reply, text, entry),
           actions: getSmartActions(data.reply, text, entry),
           source: data.provider === 'guardrail' ? 'instant' : 'ai',
         });
       } else {
-        const fallback = localReply();
-        if (res.status === 429) fallback.text = 'Showing a saved answer while AI is busy.\n\n' + fallback.text;
+        const fallback = direct || localReply();
+        if (res.status === 429) fallback.text = 'Showing a saved portfolio answer.\n\n' + fallback.text;
         finish(fallback);
       }
     } catch {
-      if (!request.signal.aborted) finish(localReply());
+      if (!request.signal.aborted) finish(direct || localReply());
     }
   };
 
@@ -737,7 +853,7 @@ export default function ChatBot() {
         </AnimatePresence>
       </motion.button>
 
-      {/* ── Chat window ── */}
+      <GuideContext.Provider value={{ shortlist, setShortlist }}>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -747,23 +863,45 @@ export default function ChatBot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            ref={panelRef}
             id="portfolio-chat"
-            className="chat-panel"
+            className={expanded ? 'chat-panel chat-expanded' : 'chat-panel'}
           >
             <header className="chat-heading">
               <img src="/likhith.webp" width="39" height="39" alt="" />
               <div>
-                <h3>Ask about Likhith</h3>
-                <p>AI portfolio assistant</p>
+                <h3>Kami Likhith</h3>
+                <p>Portfolio guide</p>
               </div>
-              {!welcome && <button onClick={resetChat} aria-label="Reset chat" title="Start over"><FiRotateCcw /></button>}
+              <button onClick={() => setExpanded(v => !v)} aria-label={expanded ? 'Compact view' : 'Expand chat'} title={expanded ? 'Compact view' : 'Expand chat'}>{expanded ? <FiMinimize2 /> : <FiMaximize2 />}</button>
+              <button onClick={() => show(view === 'options' ? 'chat' : 'options')} aria-label="Conversation options" aria-pressed={view === 'options'} title="Conversation options"><FiMoreHorizontal /></button>
               <button onClick={() => { setOpen(false); triggerRef.current?.focus({ preventScroll: true }); }} aria-label="Close chat"><FiX /></button>
             </header>
-            <div ref={logRef} role="log" aria-label="Conversation" className="chat-log">
+            <div className="chat-tabs">
+              <button aria-pressed={view === 'chat'} onClick={() => show('chat')}>Conversation</button>
+              <button aria-pressed={!['chat','match','options'].includes(view)} onClick={() => show('explore')}>Explore</button>
+              <button aria-pressed={view === 'match'} onClick={() => show('match')}>Match a role</button>
+            </div>
+            <div ref={exploreRef} className="chat-log" hidden={view === 'chat'}>
+              {view === 'options' && <ChatOptions messages={messages} language={language} depth={depth}
+                setLanguage={setLanguage} setDepth={setDepth} reset={resetChat} jump={i => {
+                  show('chat');
+                  requestAnimationFrame(() => {
+                    const item = document.getElementById('chat-message-' + i);
+                    item?.scrollIntoView({block:'center',behavior:'instant'});
+                    item?.focus({preventScroll:true});
+                  });
+                }} />}
+              <div hidden={view === 'options'}>
+              <ChatExplore key={generation} view={['chat','options'].includes(view) ? 'explore' : view} show={show} go={go} messages={messages}
+                contact={text => { setOpen(false); onContact(text); }} />
+              </div>
+            </div>
+            <div hidden={view !== 'chat'} ref={logRef} role="log" aria-label="Conversation" className="chat-log">
               {welcome && (
                 <div className="chat-greeting">
-                  <h4>What would you like to know<span>?</span></h4>
-                  <p>Explore Kami Likhith’s portfolio or ask your own question.</p>
+                  <h4>Ask about Likhith<span>.</span></h4>
+                  <p>Explore his projects, experience and technical skills.</p>
                   <div className="chat-suggestions-title">
                     <span>Suggested questions</span>
                     <button type="button" onClick={() => setStarters(choosePrompts)}><FiShuffle /> Shuffle</button>
@@ -784,7 +922,7 @@ export default function ChatBot() {
               {messages.map((msg, i) => {
                 const isLastBot = msg.from === 'bot' && i === messages.length - 1;
                 return (
-                  <div key={i} className="space-y-2">
+                  <div key={i} id={'chat-message-' + i} tabIndex={-1} className="space-y-2">
                     <motion.div
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -798,7 +936,8 @@ export default function ChatBot() {
                         {msg.from === 'bot' ? formatText(msg.text) : msg.text}
                         {msg.from === 'bot' && (
                           <span className="mt-1.5 flex items-center justify-between gap-2 text-[9px] uppercase tracking-wider font-bold text-zinc-400">
-                            <span>{msg.source === 'ai' ? 'AI reply' : 'Portfolio'}</span>
+                            <MessageTools msg={msg} update={change => setMessages(prev => prev.map((m,j) => j === i ? {...m,...change} : m))} />
+                            {isLastBot && <button type="button" className="ce-control" disabled={!!cooldownUntil} onClick={() => send(messages[i-1].text, { index: i-1 })}><FiRefreshCw /> Retry</button>}
                             <button
                               type="button"
                               onClick={() => copyReply(msg.text, i)}
@@ -812,6 +951,9 @@ export default function ChatBot() {
                         )}
                       </div>
                     </motion.div>
+
+                    {msg.from === 'user' && !typing && <button className="ce-edit" onClick={() => { setEditing(i); setInput(msg.text); inputRef.current?.focus(); }}><FiEdit2 /> Edit</button>}
+                    {msg.from === 'bot' && <AnswerEvidence message={msg} go={go} show={show} />}
 
                     {/* Quick actions (Resume / Contact / Copy Email) */}
                     {isLastBot && msg.actions?.length > 0 && (
@@ -872,21 +1014,27 @@ export default function ChatBot() {
                 </div>
               )}
             </div>
-            <form className="chat-composer" onSubmit={e => { e.preventDefault(); if (canSend) send(); }}>
+            {view === 'chat' && notice && <small className="cg-notice" role="status">{notice}</small>}
+            {copyError && <small role="status">Copy unavailable. Select the reply to copy it manually.</small>}
+            {view === 'chat' && editing !== null && <div className="ce-editing">Resending replaces later messages.<button onClick={() => { setEditing(null); setInput(''); }}>Cancel</button></div>}
+            {view === 'chat' && <form className="chat-composer" onSubmit={e => { e.preventDefault(); if (canSend) send(input, { index: editing }); }}>
               <input
                 ref={inputRef}
                 type="text"
+                readOnly={typing}
                 value={input}
                 maxLength={MAX_INPUT_LEN}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => { setInput(e.target.value); setNotice(''); }}
                 placeholder="Ask about Likhith’s work…"
                 aria-label="Message portfolio assistant"
               />
-              <button type="submit" disabled={!canSend} aria-label="Send message"><FiArrowUp /></button>
-            </form>
+              {typing ? <button key="stop" type="button" aria-label="Stop reply" onClick={stop}><FiSquare /></button> :
+                <button key="send" type="submit" disabled={!canSend} aria-label="Send message"><FiArrowUp /></button>}
+            </form>}
           </motion.div>
         )}
       </AnimatePresence>
+      </GuideContext.Provider>
     </>
   );
 }

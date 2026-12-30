@@ -1,56 +1,17 @@
+import { SKILL_CATEGORIES } from '../data/skills';
 import { previewProps } from '../utils/previews';
-import { useState } from 'react';
+import { useState, useImperativeHandle } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaGithub,
   FaImages,
   FaExternalLinkAlt,
-  FaCode,
-  FaServer,
-  FaShieldAlt,
-  FaTools,
-  FaRobot,
-  FaLayerGroup,
 } from 'react-icons/fa';
 import { HiArrowUpRight } from 'react-icons/hi2';
 import MobilePhoneCarousel from './MobilePhoneCarousel';
 import ProjectScreenshotModal from './ProjectScreenshotModal';
 import { sound } from '../utils/sound';
 import { PROJECTS } from '../data/projects';
-
-/* ─── Technical Skills (Compact Editorial Matrix) ─── */
-const SKILL_CATEGORIES = [
-  {
-    label: 'Languages',
-    icon: <FaCode size={13} />,
-    skills: ['Python', 'Kotlin', 'Java', 'C / C++', 'JavaScript', 'Go', 'SQL'],
-  },
-  {
-    label: 'Mobile & Android',
-    icon: <FaLayerGroup size={13} />,
-    skills: ['Jetpack Compose', 'Compose Multiplatform', 'Media3 / ExoPlayer', 'App Links', 'Audio DSP'],
-  },
-  {
-    label: 'Web & Full-Stack',
-    icon: <FaServer size={13} />,
-    skills: ['React', 'Next.js', 'Vite', 'Tailwind CSS', 'Framer Motion', 'Node.js', 'PWA'],
-  },
-  {
-    label: 'AI & Data Science',
-    icon: <FaRobot size={13} />,
-    skills: ['RAG Systems', 'LangChain', 'Vector DBs', 'Sarvam AI', 'scikit-learn'],
-  },
-  {
-    label: 'Cybersecurity',
-    icon: <FaShieldAlt size={13} />,
-    skills: ['Metasploit', 'AES-256', 'Penetration Testing', 'Network Security', 'Ethical Hacking'],
-  },
-  {
-    label: 'Cloud & Tooling',
-    icon: <FaTools size={13} />,
-    skills: ['Firebase', 'Supabase', 'Git & GitHub', 'Vercel', 'Netlify'],
-  },
-];
 
 /* ─── Flagship Spotlight Hero (AuraMusic / OwnDocs) ─── */
 function FlagshipSpotlight({ project, onOpenGallery, kicker = 'Music player', dotClass = 'bg-sky-500', textClass = 'text-sky-600 dark:text-sky-400', summary }) {
@@ -179,6 +140,7 @@ function ProjectCard({ project, onOpenGallery, large = false }) {
 
   return (
     <motion.article
+      id={'project-' + project.id}
       layout
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -306,7 +268,7 @@ function ProjectCard({ project, onOpenGallery, large = false }) {
 }
 
 /* ─── Main Projects Section ─── */
-export default function Projects() {
+export default function Projects({ ref }) {
   const [activeFilter, setActiveFilter] = useState('All');
   const [galleryModal, setGalleryModal] = useState({
     isOpen: false,
@@ -345,6 +307,21 @@ export default function Projects() {
   const handleOpenGallery = (project, index = 0) => {
     setGalleryModal({ isOpen: true, project, currentIndex: index });
   };
+
+  useImperativeHandle(ref, () => ({
+    reveal(project) {
+      if (project.screenshots?.length) {
+        handleOpenGallery(project);
+      } else {
+        setActiveFilter('All');
+        requestAnimationFrame(() => {
+          const card = document.getElementById('project-' + project.id);
+          card?.querySelector('button')?.focus({ preventScroll: true });
+          card?.scrollIntoView({ block: 'center' });
+        });
+      }
+    },
+  }));
 
   const handleCloseGallery = () => {
     setGalleryModal((prev) => ({ ...prev, isOpen: false }));
@@ -509,13 +486,15 @@ export default function Projects() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7">
             {SKILL_CATEGORIES.map((cat) => (
-              <div key={cat.label} className="space-y-2.5">
+              <div key={cat.label} id={cat === SKILL_CATEGORIES[0] ? "skills" : undefined} className="space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-zinc-900 dark:text-white">
                   <span className="text-[var(--accent)]">{cat.icon}</span>
                   <span>{cat.label}</span>
                 </div>
                 <p className="text-xs sm:text-[13px] text-zinc-600 dark:text-zinc-400 font-medium leading-relaxed">
-                  {cat.skills.join(' · ')}
+                  {cat.skills.map((skill, index) => (
+                    <span key={skill}>{index > 0 && ' · '}<span tabIndex={-1} id={'skill-' + encodeURIComponent(skill)}>{skill}</span></span>
+                  ))}
                 </p>
               </div>
             ))}

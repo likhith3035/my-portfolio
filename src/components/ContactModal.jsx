@@ -3,11 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaPaperPlane, FaCheckCircle, FaExclamationTriangle, FaEnvelope, FaRedo } from 'react-icons/fa';
 import { sound } from '../utils/sound';
 
-export default function ContactModal({ isOpen, onClose }) {
+export default function ContactModal({ isOpen, onClose, initialMessage = '' }) {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('idle'); // 'idle' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = useState('');
-  const [draft, setDraft] = useState({ name: '', email: '', message: '' });
+  const [draft, setDraft] = useState({ name: '', email: '', message: initialMessage });
 
   // Web3Forms Access Key from env or fallback
   const accessKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || 'fdb96ccc-4ae1-49f7-bdd4-d71fcf90aa41';

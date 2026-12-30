@@ -43,7 +43,7 @@ export default function Navbar({ onToggleTheme }) {
           ))}
         </nav>
         <div className="modern-tools">
-          <button aria-label="Search or run command" onClick={() => { select(); window.__openCommandPalette?.(); }}><FiSearch /></button>
+          <button aria-label="Search or run command" aria-keyshortcuts="Control+k Meta+k" title="Search (Ctrl / ⌘ K)" onClick={() => { select(); window.__openCommandPalette?.(); }}><FiSearch /></button>
           <button aria-label="Toggle theme" onClick={onToggleTheme}><FiSun className="hidden dark:block" /><FiMoon className="dark:hidden" /></button>
           <button className="modern-contact" onClick={() => { select(); window.__openContactModal?.(); }}>Get in touch <FiArrowUpRight /></button>
           <button aria-controls="modern-links" aria-expanded={open} aria-label={open ? 'Close menu' : 'Open menu'}

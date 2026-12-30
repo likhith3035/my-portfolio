@@ -2,7 +2,7 @@ import { previewProps } from '../utils/previews';
 import { FiArrowRight, FiArrowLeft, FiArrowUpRight } from 'react-icons/fi';
 import { PROJECTS } from '../data/projects';
 import { sound } from '../utils/sound';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useImperativeHandle } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   FaDownload,
@@ -104,8 +104,14 @@ function SignedName() {
   );
 }
 
-export default function About() {
+export default function About({ ref }) {
   const [openEdu, setOpenEdu] = useState(0);
+  useImperativeHandle(ref, () => ({
+    revealEducation(index) {
+      setOpenEdu(index);
+      requestAnimationFrame(() => document.getElementById('education-' + index)?.scrollIntoView({ block: 'center' }));
+    },
+  }), []);
   const [learnIdx, setLearnIdx] = useState(0);
   const [copiedTech, setCopiedTech] = useState(null);
   const [istTime, setIstTime] = useState('');
@@ -369,7 +375,7 @@ export default function About() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
             {EDUCATION.map((edu, i) => (
-              <motion.div
+              <motion.div id={'education-' + i}
                 key={i}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}

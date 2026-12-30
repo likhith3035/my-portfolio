@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:chat": "node --env-file=.env.local scripts/preview-chat.mjs",
+    "check:chat": "node --env-file=.env.local scripts/check-chat.mjs",
+    "test:chat": "node --test scripts/chatPolicy.test.mjs scripts/chatProviders.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/lora": "^5.3.1",
