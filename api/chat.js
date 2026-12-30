@@ -18,6 +18,7 @@ const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 export const GROQ_KEY_NAMES = ['GROQ_API_KEY', 'GROQ_API_KEY_2', 'GROQ_API_KEY_3'];
+export const GEMINI_KEY_NAMES = ['GEMINI_API_KEY', 'GEMINI_API_KEY_1'];
 const NVIDIA_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
 const CHAT_ENDPOINTS = {
   groq: 'https://api.groq.com/openai/v1/chat/completions',
@@ -218,6 +219,12 @@ async function fetchWithTimeout(url, options, timeoutMs = 10000) {
     if (!response.ok) {
       const error = new Error('Provider request failed');
       error.status = response.status;
+      // Gemini may report an invalid API key as INVALID_ARGUMENT (HTTP 400).
+      if (response.status === 400 && url.startsWith('https://generativelanguage.googleapis.com/')) {
+        const body = await response.json().catch(() => null);
+        error.invalidKey = body?.error?.details?.some?.(detail =>
+          ['API_KEY_INVALID', 'API_KEY_EXPIRED'].includes(detail?.reason));
+      }
       throw error;
     }
     return await response.json();
@@ -356,7 +363,7 @@ export default async function handler(req, res) {
   const providers = [
     ['groq', GROQ_KEY_NAMES, GROQ_MODELS],
     ['nvidia', ['NVIDIA_API_KEY'], [NVIDIA_MODEL]],
-    ['gemini', ['GEMINI_API_KEY'], [GEMINI_MODEL]],
+    ['gemini', GEMINI_KEY_NAMES, [GEMINI_MODEL]],
   ];
   for (const [provider, names, models] of providers) {
     const keys = [...new Set(names.map(name => process.env[name]?.trim()).filter(Boolean))];
@@ -378,7 +385,7 @@ export default async function handler(req, res) {
         // Never log a provider's response body, request headers or visitor text.
         console.warn('[chat]', provider, model, error.status || 'unavailable');
         if (error.name === 'AbortError') break;
-        if ([401, 403].includes(error.status)) {
+        if (error.invalidKey || [401, 403].includes(error.status)) {
           // A revoked or unauthorized credential should not disable a healthy model.
           keyIndex++;
         } else {

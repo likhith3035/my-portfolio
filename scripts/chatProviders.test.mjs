@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import process from 'node:process';
-import handler, { GROQ_KEY_NAMES } from '../api/chat.js';
+import handler, { GROQ_KEY_NAMES, GEMINI_KEY_NAMES } from '../api/chat.js';
 import { checkQuestion } from '../src/utils/chatPolicy.js';
 
 const hosts = {
@@ -11,7 +11,7 @@ const hosts = {
 };
 
 test('ordered provider chain, shared policy and local fallback', async t => {
-  const names = [...GROQ_KEY_NAMES, 'NVIDIA_API_KEY', 'GEMINI_API_KEY'];
+  const names = [...GROQ_KEY_NAMES, 'NVIDIA_API_KEY', ...GEMINI_KEY_NAMES];
   const original = Object.fromEntries(names.map(name => [name, process.env[name]]));
   for (const name of names) delete process.env[name];
   t.after(() => {
@@ -80,4 +80,50 @@ test('ordered provider chain, shared policy and local fallback', async t => {
   delete process.env.GROQ_API_KEY;
   delete process.env.GEMINI_API_KEY;
   assert.equal((await run([],[])).body.fallback,true);
+});
+
+test('Gemini key failover keeps the same policy and respects shared quotas', async t => {
+  const names = [...GROQ_KEY_NAMES, 'NVIDIA_API_KEY', ...GEMINI_KEY_NAMES];
+  const saved = names.map(name => process.env[name]);
+  t.after(() => names.forEach((name,i) => {
+    if (saved[i] === undefined) delete process.env[name];
+    else process.env[name] = saved[i];
+  }));
+  for (const name of names) delete process.env[name];
+  process.env.GEMINI_API_KEY = 'first';
+  process.env.GEMINI_API_KEY_1 = ' second ';
+  const calls = [];
+  let failure;
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const key = options.headers['x-goog-api-key'];
+    calls.push({key,host:new URL(url).hostname,body:options.body});
+    if (key === 'first') return failure;
+    return Response.json({candidates:[{content:{parts:[{text:'OwnDocs'}]}}]});
+  });
+  async function run(status,reason) {
+    calls.length = 0;
+    failure = Response.json({error:{details:[{reason}]}},{status});
+    const res = {setHeader(){},status(code){this.code=code;return this;},json(body){this.body=body;}};
+    await handler({method:'POST',headers:{},socket:{remoteAddress:'test-gemini'},body:{message:'What did Likhith build?'}},res);
+    return res;
+  }
+  for (const [status,reason] of [[401],[403],[400,'API_KEY_INVALID']]) {
+    const result = await run(status,reason);
+    assert.equal(result.body.reply,'OwnDocs');
+    assert.deepEqual(calls.map(c => c.key),['first','second']);
+    assert.equal(calls[0].body,calls[1].body);
+    assert.ok(calls.every(c => c.host === hosts.gemini));
+  }
+  for (const status of [400,429,503]) {
+    assert.equal((await run(status)).body.fallback,true);
+    assert.equal(calls.length,1);
+  }
+  process.env.GEMINI_API_KEY_1 = ' first ';
+  assert.equal((await run(401)).body.fallback,true);
+  assert.equal(calls.length,1);
+  delete process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY_1 = 'second';
+  assert.equal((await run(401)).body.reply,'OwnDocs');
+  assert.deepEqual(calls.map(c => c.key),['second']);
 });
